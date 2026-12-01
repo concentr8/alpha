@@ -1,0 +1,22 @@
+# Plan: December wishlist for the current beta
+
+Status: Go given by Jonas on 2026-12-01 (several times; "you do everything", no questions after each pull request).
+Tracking: Linear CON-59 (parent) with CON-60..CON-89. One small pull request per item, merged by Claude after the checks pass.
+Frozen file: `frontend/index.html` may be edited for these items (Jonas agreed on 2026-12-01).
+
+## Order
+1. Sidebar icons (CON-81)
+2. Report page (CON-74)
+3. Calendar bug and polish (CON-78, CON-79)
+4. Loading screen (CON-68)
+5. Bear logo sketches (CON-67)
+6. The rest, in the order of the Linear list.
+
+## Rules for every item
+- A short note on what the student sees; tests where there is logic; the live web app is checked in Chrome after the deploy.
+- New texts get German, French and Spanish entries (ADR 0047).
+- Anything that needs a secret: Jonas enters it himself in Azure; the server shows only works/fails in `/api/health` (ADR 0051).
+
+## Item 1: Sidebar icons
+Every main page in the sidebar (Home, Courses, Toolbox, To Do List, Data, Calendar) gets a simple line icon before its name,
+in the style of the existing icons (24-grid, 1.7 stroke). No new colours or buttons. The page "Data" is renamed "Report" in item 2.

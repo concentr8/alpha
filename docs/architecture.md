@@ -122,6 +122,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | docs/decisions/0048-first-start-in-three-steps.md | ADR: first start in three steps, calendar step right after sign-in, samples only in demo mode | New |
 | docs/decisions/0050-call-server-runs-on-tum-azure.md | ADR: the app, tests and deploy use the call server on the TUM Azure subscription (`concentr8-calls`) | New |
 | docs/plans/server-on-tum-azure.md | Plan: move the app to the running call server and deploy the current server code there | New, go given |
+| docs/plans/wishlist-december.md | Plan: order and rules for the December wishlist items (CON-59..CON-89) | New, go given |
 | frontend/home-next.js | Home's Next card, rows, add row and Undo notes; sorting and due-date words (ADR 0049) | New |
 | frontend/test/home-next.test.js | Tests for the order of to-dos on Home, due-date words and time left | New |
 | e2e/package.json, e2e/README.md | End-to-end browser tests: Playwright as the only dev dependency, `node --test`; how to run them (not in CI, which has no browser) | New |
