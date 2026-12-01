@@ -9,7 +9,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 // The address the frontend calls (frontend/concentr8-server.js). Every request to it is answered by mockServer below.
-const API = 'https://concentr8-api-ahc6ercddegqdaen.westus3-01.azurewebsites.net';
+const API = 'https://concentr8-calls-dqakcah0a0f7edhn.swedencentral-01.azurewebsites.net';
 const FRONTEND = path.join(__dirname, '..', 'frontend');
 const STATE_KEY = 'articul8-wireframe-v2'; // the app's own storage key (frontend/index.html)
 const SERVER_KEY = 'concentr8-server-v1'; // where the sign-in token lives (frontend/concentr8-server.js)

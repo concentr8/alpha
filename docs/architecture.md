@@ -44,7 +44,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | .github/workflows/ci.yml | Runs pytest on every pull request | New, untested on GitHub yet |
 | .github/workflows/pages.yml | Publishes frontend/ as a website (GitHub Pages) | New |
 | server/ | Concentr8 call server (Node, no dependencies), imported unchanged from intentguard-v2 | New, tests run in CI |
-| .github/workflows/deploy-server.yml | Tests server/, deploys it to the Azure web app `concentr8-api`, then checks `/api/health` | New |
+| .github/workflows/deploy-server.yml | Tests server/, deploys it to the Azure web app `concentr8-calls` (TUM subscription, Sweden Central; ADR 0050), then checks `/api/health` | New |
 | docs/plans/download-site.md | Plan: download site, app builds, stable releases | New |
 | docs/plans/ios-app.md | Plan: Concentr8 iPhone app with app blocking, focus check, tasks and chat | New, go given |
 | docs/plans/ios-app-phase-1.md | Spec for the first unattended run of the iPhone app: layout, done-when, rules | New |
@@ -117,6 +117,8 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/onboarding.js | Steps 2 and 3 of the first start: calendar with a quiet "Not now", then the first to-do (ADR 0048) | New |
 | frontend/test/onboarding.test.js | Tests for which first-start step shows when and which calendar is picked | New |
 | docs/decisions/0048-first-start-in-three-steps.md | ADR: first start in three steps, calendar step right after sign-in, samples only in demo mode | New |
+| docs/decisions/0050-call-server-runs-on-tum-azure.md | ADR: the app, tests and deploy use the call server on the TUM Azure subscription (`concentr8-calls`) | New |
+| docs/plans/server-on-tum-azure.md | Plan: move the app to the running call server and deploy the current server code there | New, go given |
 | frontend/home-next.js | Home's Next card, rows, add row and Undo notes; sorting and due-date words (ADR 0049) | New |
 | frontend/test/home-next.test.js | Tests for the order of to-dos on Home, due-date words and time left | New |
 | e2e/package.json, e2e/README.md | End-to-end browser tests: Playwright as the only dev dependency, `node --test`; how to run them (not in CI, which has no browser) | New |

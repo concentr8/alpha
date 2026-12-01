@@ -11,7 +11,7 @@ Goal: a stable version where the student can set up the daily phone call and cha
 3. Privacy page: says what is sent where.
 
 ## How it works
-- `frontend/concentr8-server.js` talks to the server at `https://concentr8-api-....azurewebsites.net`
+- `frontend/concentr8-server.js` talks to the server at `https://concentr8-calls-....swedencentral-01.azurewebsites.net` (moved from `concentr8-api` on 2026-12-01, ADR 0050)
   (web app, desktop app and server are three addresses; the page has no build step, so the address is one constant).
 - Chat: the app sends the last 12 messages and the titles of open tasks to `POST /api/chat`. The server asks Claude
   (model from `ANTHROPIC_MODEL`), keeps no history, and allows 100 chats per student per day (`CHAT_PER_DAY`).

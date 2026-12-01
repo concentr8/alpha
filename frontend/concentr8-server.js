@@ -6,7 +6,7 @@
 // AI-GENERATED: Jack has no wireframe for the call setup page; it is built from existing classes (docs/design.md).
 (() => {
   // Why a constant: the web app, the desktop app and the server are three different addresses, and the page has no build step.
-  const API = 'https://concentr8-api-ahc6ercddegqdaen.westus3-01.azurewebsites.net';
+  const API = 'https://concentr8-calls-dqakcah0a0f7edhn.swedencentral-01.azurewebsites.net';
   const STORAGE_KEY = 'concentr8-server-v1';
   const MESSAGES_SENT = 12; // the server only uses the last 12 as well
   const GUEST_KEY = 'concentr8-guest-v1'; // a random code that lets the server count free messages without an account
