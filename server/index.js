@@ -13,7 +13,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const voice = require('./voice');
 const { createGoogleCalendar } = require('./google-calendar');
-const { createGoogleSignin } = require('./google-signin');
+const { createGoogleSignin, settings: googleSigninSettings } = require('./google-signin');
 const { checkCanvas, checkPixabay } = require('./key-checks');
 
 const env = process.env;
@@ -1329,6 +1329,9 @@ async function route(req, res) {
       claude: { key: !!env.ANTHROPIC_API_KEY, model: claudeModel(), ...claudeStatus },
       bcourses: { set: !!env.CANVAS_TOKEN, ...keyStatus.bcourses },
       pixabay: { set: !!env.PIXABAY_API_KEY, ...keyStatus.pixabay },
+      // Only yes/no: is Sign in with Google set up (client, secret and a valid callback address)? Never the values.
+      googleSignin: !!googleSigninSettings(env),
+      googleEncryptionKey: !!env.TOKEN_ENCRYPTION_KEY,
       users: Object.keys(data.users).length,
       signupsOpen: signupsOpen(),
       inviteRequired: !openSignups() && !!env.REGISTER_CODE,
