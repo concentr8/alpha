@@ -242,7 +242,7 @@ test('health says only yes or no about Google sign-in, never the values', async 
   const h = await (await api('/api/health')).json();
   assert.equal(h.googleSignin, false, 'the test server has no Google client');
   assert.equal(h.googleEncryptionKey, false);
-  assert.equal(Object.keys(h).some((k) => /secret|client/i.test(k)), false);
+  assert.equal(JSON.stringify(h).includes('GOCSPX'), false, 'no Google client secret in the health page');
 });
 
 test('a student who signed in with Google agrees to calls with the first phone number', async () => {
