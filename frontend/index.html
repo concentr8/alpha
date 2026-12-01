@@ -554,12 +554,12 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header"><div class="brand">Concentr8</div><button class="icon-button sidebar-toggle" id="collapse-sidebar" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true" title="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/></svg></button></div>
       <nav class="nav" aria-label="Main navigation">
-        <button aria-current="page" type="button" data-page="Home">Home</button>
-        <button type="button" data-page="Courses">Courses</button>
-        <button type="button" data-page="Toolbox">Toolbox</button>
-        <button type="button" data-page="To Do List">To Do List</button>
-        <button type="button" data-page="Data">Data</button>
-        <button type="button" data-page="Calendar">Calendar</button>
+        <button aria-current="page" type="button" data-page="Home"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z"/></svg>Home</button>
+        <button type="button" data-page="Courses"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a3 3 0 0 0-2 1 3 3 0 0 0-2-1H3V5Zm9 1v14"/></svg>Courses</button>
+        <button type="button" data-page="Toolbox"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v11H4V8Zm5 0V5h6v3M4 13h16"/></svg>Toolbox</button>
+        <button type="button" data-page="To Do List"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 2 2 3-4M12 6h8M4 13l2 2 3-4M12 13h8M4 20l2 2 3-4M12 20h8" transform="translate(0 -2)"/></svg>To Do List</button>
+        <button type="button" data-page="Data"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>Data</button>
+        <button type="button" data-page="Calendar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4V6Zm0 5h16M8 3v5m8-5v5"/></svg>Calendar</button>
       </nav>
       <button class="profile" type="button" data-page="Profile">Profile</button>
     </aside>
@@ -1427,6 +1427,9 @@ dialog.c8-screen::backdrop { background: var(--bg); }
   .check-in:not(.has-messages) { width: calc(100% - 32px); margin-top: 72px; }
   .check-in.has-messages > .home-next { width: calc(100% - 32px); }
 }
+/* Sidebar icons (docs/plans/wishlist-december.md, item 1): an icon before every main page name. */
+.nav button { display:flex; align-items:center; gap:12px; }
+.nav-icon { flex:none; }
 </style>
   <script src="i18n.js"></script>
   <script src="i18n/de.js"></script>
