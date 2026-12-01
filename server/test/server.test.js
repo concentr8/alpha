@@ -238,6 +238,13 @@ test('health does not leak secrets or phone numbers', async () => {
   assert.equal(JSON.stringify(h).includes('+1'), false);
 });
 
+test('health says only yes or no about Google sign-in, never the values', async () => {
+  const h = await (await api('/api/health')).json();
+  assert.equal(h.googleSignin, false, 'the test server has no Google client');
+  assert.equal(h.googleEncryptionKey, false);
+  assert.equal(Object.keys(h).some((k) => /secret|client/i.test(k)), false);
+});
+
 test('a student who signed in with Google agrees to calls with the first phone number', async () => {
   const crypto = require('node:crypto');
   const token = 'google-student-token';
