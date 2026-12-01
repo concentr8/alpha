@@ -51,6 +51,7 @@ if not, run this folder on Replit instead (it follows the same API, see `../docs
    | `ANTHROPIC_API_KEY` | optional but recommended: Claude writes the first step when a student presses "I'm stuck" (the downloaded Mac app ships no key and asks the server), and makes the scripted Telnyx/Twilio call sound less scripted |
    | `CANVAS_TOKEN` | optional: bCourses access token, so the call reads your deadlines even when the Mac app is closed |
    | `CANVAS_FEED_URL` | optional, instead of the token: the bCourses calendar feed link |
+   | `PIXABAY_API_KEY` | optional: Pixabay key for study-room photos and clips; `/api/health` shows only whether it works |
    | `PUBLIC_URL` | recommended after publishing: your deployment URL, e.g. `https://concentr8.replit.app` |
 
 3. Run command: `cd server && npm start`.

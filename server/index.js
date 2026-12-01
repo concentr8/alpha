@@ -14,6 +14,7 @@ const crypto = require('node:crypto');
 const voice = require('./voice');
 const { createGoogleCalendar } = require('./google-calendar');
 const { createGoogleSignin } = require('./google-signin');
+const { checkCanvas, checkPixabay } = require('./key-checks');
 
 const env = process.env;
 const PORT = Number(env.PORT || 3000);
@@ -363,6 +364,15 @@ async function claudeUnderstand(u, speech) {
     // fall back to the fixed script
   }
   return null;
+}
+
+// ---------- do the bCourses token and the Pixabay key work? ----------
+// Same idea as Claude below: the last outcome, with no secret in it, shown in /api/health (server/key-checks.js).
+const keyStatus = { bcourses: null, pixabay: null };
+async function runKeyChecks() {
+  keyStatus.bcourses = await checkCanvas(env);
+  keyStatus.pixabay = await checkPixabay(env);
+  for (const [name, r] of Object.entries(keyStatus)) if (r && !r.ok) console.error(`[keys] ${name} check failed: ${r.detail}`);
 }
 
 // ---------- is Claude working? ----------
@@ -1317,6 +1327,8 @@ async function route(req, res) {
       features: [...(stuckCallReady() ? ['stuck-call'] : []), ...(env.ANTHROPIC_API_KEY ? ['first-step', 'relevance', 'chat'] : []), ...(env.ELEVENLABS_API_KEY ? ['voice'] : [])],
       build: BUILD,
       claude: { key: !!env.ANTHROPIC_API_KEY, model: claudeModel(), ...claudeStatus },
+      bcourses: { set: !!env.CANVAS_TOKEN, ...keyStatus.bcourses },
+      pixabay: { set: !!env.PIXABAY_API_KEY, ...keyStatus.pixabay },
       users: Object.keys(data.users).length,
       signupsOpen: signupsOpen(),
       inviteRequired: !openSignups() && !!env.REGISTER_CODE,
@@ -1655,6 +1667,8 @@ if (require.main === module) {
   schedulerTick();
   void claudeSelfTest();
   setInterval(() => void claudeSelfTest(), 12 * 60 * 60 * 1000).unref();
+  void runKeyChecks();
+  setInterval(() => void runKeyChecks(), 12 * 60 * 60 * 1000).unref();
 }
 
-module.exports = { server, cleanAnswer, openingLine, claudeOpeningLine, greetingFor, claudeSelfTest, claudeStatus, spokenCourse, normalizePhone, schedulerTick, data };
+module.exports = { runKeyChecks, keyStatus, server, cleanAnswer, openingLine, claudeOpeningLine, greetingFor, claudeSelfTest, claudeStatus, spokenCourse, normalizePhone, schedulerTick, data };
