@@ -60,7 +60,7 @@ async function begin(user='studentA') {
 const finish = (flow, cookie=flow.cookie) => request('/google/callback?state='+encodeURIComponent(flow.auth.searchParams.get('state'))+'&code=demo-code',{user:null,cookie});
 
 test('missing or invalid setup disables only Google and discloses no secrets', async()=>{
-  for (const config of [{}, {...env,TOKEN_ENCRYPTION_KEY:'invalid'}, {...env,GOOGLE_REDIRECT_URI:'http://example.invalid/google/callback'}]) {
+  for (const config of [{}, {...env,TOKEN_ENCRYPTION_KEY:'invalid'}]) {
     const disabled = createGoogleCalendar({env:config,users,save:()=>{},authenticate:()=>null,send});
     const capture = () => ({headers:{},setHeader(k,v){this.headers[k]=v;},writeHead(status){this.status=status;},end(body){this.body=body;}});
     const status = capture();await disabled.handle({method:'GET'},status,new URL('https://example.invalid/google/status'));
@@ -68,6 +68,16 @@ test('missing or invalid setup disables only Google and discloses no secrets', a
     const list = capture();await disabled.handle({method:'GET'},list,new URL('https://example.invalid/google/calendars'));
     assert.equal(list.status,503);assert.equal(JSON.parse(list.body).error,'Not set up yet');
   }
+});
+test('a bad Google redirect only turns Google off: private calendar addresses keep working', async()=>{
+  const feedOnly = createGoogleCalendar({env:{...env,GOOGLE_REDIRECT_URI:'http://example.invalid/google/callback'},users,save:()=>{},authenticate:()=>users.studentA,send});
+  const capture = () => ({headers:{},setHeader(k,v){this.headers[k]=v;},writeHead(status){this.status=status;},end(body){this.body=body;}});
+  const status = capture();await feedOnly.handle({method:'GET'},status,new URL('https://example.invalid/google/status'));
+  assert.deepEqual(JSON.parse(status.body),{configured:true,googleConfigured:false});
+  const login = capture();await feedOnly.handle({method:'GET',headers:{authorization:'Bearer x'}},login,new URL('https://example.invalid/google/login'));
+  assert.equal(login.status,503);assert.equal(JSON.parse(login.body).googleConfigured,false);
+  const list = capture();await feedOnly.handle({method:'GET',headers:{authorization:'Bearer x'}},list,new URL('https://example.invalid/google/calendars'));
+  assert.equal(list.status,200);assert.deepEqual(JSON.parse(list.body).icalFeeds,[]);
 });
 test('Google routes require existing Bearer auth, not query keys',async()=>{
   assert.equal((await request('/google/login',{method:'POST',user:null})).status,401);

@@ -115,3 +115,8 @@ Who is admin comes from the server setting ADMIN_EMAILS (ADR 0055). Jonas sets i
 Every app on the block list gets a round badge with its first letter, drawn with existing tokens. Real logos would mean one
 web request per app to a third party that then learns which apps the student blocks, so they are not used in the browser.
 TODO: real logos in the desktop app, where the operating system already knows each app's icon.
+
+## Item 18: Private calendar address works without Google calendar setup
+Found by trying a real address on the live server: it answered "Not set up yet" because the calendar routes needed the
+Google client and redirect settings even for iCal. Now iCal needs only TOKEN_ENCRYPTION_KEY; only the "Connect Google"
+button needs the Google settings. The app also uses iCal events when it places tasks into free time.

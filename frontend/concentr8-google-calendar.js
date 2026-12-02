@@ -271,7 +271,7 @@
       const setup = await request(STATUS_PATH);
       if (!setup.configured) return [];
       const data = await request(CALENDARS_PATH);
-      if (!data.connected || !data.selectedIds?.length) return [];
+      if (!data.connected) return [];
       const today = localDate(new Date());
       const query = new URLSearchParams({ from: dayInstant(today), to: dayInstant(addDays(today, 7)), timezone: browserTimezone() });
       const result = await request(`/google/events?${query.toString()}`);
@@ -371,7 +371,7 @@
       const setup = await request(STATUS_PATH);
       if (ownGeneration !== generation || currentToken !== authToken()) return;
       configured = !!setup.configured;
-      dialog.querySelector('[data-google-connect]').disabled = !configured || !authToken();
+      dialog.querySelector('[data-google-connect]').disabled = !configured || setup.googleConfigured === false || !authToken();
       if (!configured) {
         generation += 1;
         eventController?.abort();
@@ -464,7 +464,7 @@
         updateCalendarStatus('signin');
         return;
       }
-      dialog.querySelector('[data-google-connect]').disabled = !configured;
+      dialog.querySelector('[data-google-connect]').disabled = !configured || setup.googleConfigured === false;
       await loadAccount();
     } catch (error) {
       if (ownGeneration !== generation || token !== authToken()) return;
