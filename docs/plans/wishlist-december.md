@@ -41,3 +41,11 @@ See ADR 0052. Test: server/test/ical-feed.test.js; live: add a real address and 
 Today's date in the calendar header is dark brown (ink) with a light number, so it no longer looks like the selected week.
 New letters in the calendar: D day, W week, M month, J back one step, K forward one step (they press the existing buttons).
 Existing: N new event, T today, arrow keys one day. Left for later: more letters for find time and the visibility list.
+
+## Item 3d: Calendar arrows (CON-79, rest)
+The back and forward arrows in the calendar are the same size (36 px) and sit closer together. The Report arrows were done in item 2.
+Left for later: a help overlay that lists all letters.
+
+## Item 4: Loading screen (CON-68)
+A quiet screen with the name "Concentr8" and a small moving line shows until the page has loaded, then fades out. If scripts fail
+it hides itself after six seconds. With "reduce motion" the line stands still. The bear logo joins it in item 5 (CON-67).
