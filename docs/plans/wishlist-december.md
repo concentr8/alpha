@@ -68,3 +68,8 @@ so the page does not flash light before the saved state loads.
 Profile > Phone call now shows a morning, a midday and a night call, each with its own time and switch. The server already
 stored three slots (`callSlots`); the form only sends them. Morning is on by default, the other two start off. Saving needs
 at least one call switched on.
+
+## Item 9: Plans and billing placeholder
+Profile > Sign in & subscription lists Free ($0), Plus ($9.99 per month) and Pro ($47.99 per month) and a Billing note.
+Report history, bCourses sync, video rooms and team overview are in every plan; only the admin dashboard is excluded.
+Plan names and differences are placeholders (marked AI generated) until Jack draws it. TODO: connect payment.

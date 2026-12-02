@@ -87,7 +87,16 @@
   "Night call": "Llamada de la noche",
   "Up to three daily calls to plan your next task. Time zone:": "Hasta tres llamadas al día para planificar tu próxima tarea. Zona horaria:",
   "Pick a time for every call you switched on.": "Elige una hora para cada llamada activada.",
-  "Switch on at least one call.": "Activa al menos una llamada."
+  "Switch on at least one call.": "Activa al menos una llamada.",
+  "Plans": "Planes",
+  "Billing": "Facturación",
+  "You are on the Free plan. Paying and invoices are not connected yet.": "Usas el plan Free. El pago y las facturas aún no están conectados.",
+  "AI generated: plans and billing are a placeholder.": "Generado por IA: planes y facturación son un marcador de posición.",
+  "Report history, bCourses sync, video rooms and team overview.": "Historial de informes, sincronización con bCourses, salas de vídeo y vista de equipo.",
+  "Everything in Free.": "Todo lo de Free.",
+  "Everything in Plus.": "Todo lo de Plus.",
+  "$9.99 per month": "$9.99 al mes",
+  "$47.99 per month": "$47.99 al mes"
   };
   if (root.I18n) root.I18n.add('es', entries);
   if (typeof module !== 'undefined') module.exports = entries;
