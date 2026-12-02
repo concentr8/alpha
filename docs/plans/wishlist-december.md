@@ -170,3 +170,7 @@ the portrait becomes a small round badge. If a clip cannot load, the portrait st
 ## Item 29: Clips match the portraits; today in the small month
 Found live: Alex's clip showed a different-looking person than his portrait. Clips are re-matched. In the small month on the
 Calendar page, today is now dark brown with a light number, so it no longer looks like the selected week.
+
+## Item 30: Full-screen focus fix
+Found on screen: in full screen the page was squeezed into the width of the hidden sidebar (title written one letter per line).
+In full screen the page grid is now one column and the AI panel is hidden. Checked in the browser.
