@@ -193,6 +193,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/privacy.test.js | Tests: the privacy policy names every service that receives data | New |
 | frontend/test/admin-page.test.js | Tests: the admin page is only offered to admins | New |
 | frontend/test/app-icons.test.js | Tests: block list letter badges, no logo requests | New |
+| frontend/test/ical-calendar-list.test.js | Tests: iCal calendars are on the visible-calendars list, events may load for 70 s | New |
 | server/test/admin-stats.test.js | Tests: only ADMIN_EMAILS may read /api/admin/stats, counts only | New |
 | server/test/ical-refresh.test.js | Tests: an old calendar copy is served at once and refreshed in the background | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |

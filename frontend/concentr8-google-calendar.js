@@ -86,7 +86,8 @@
     return root + path;
   }
 
-  async function request(path, method = 'GET', body, signal) {
+  // Why a longer limit for events: the first load of a very big private calendar downloads it once and can take about half a minute.
+  async function request(path, method = 'GET', body, signal, timeoutMs = 20000) {
     const token = authToken();
     let response;
     try {
@@ -97,7 +98,7 @@
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(20000)]),
+        signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(timeoutMs)]),
       });
     } catch (error) {
       if (signal?.aborted) throw error; // an abort this file asked for stays an abort
@@ -115,7 +116,8 @@
       status,
       message,
       events,
-      calendars,
+      // Why added here: the Calendar page only shows events of calendars on this list, and private iCal addresses are not Google calendars.
+      calendars: [...calendars, ...icalFeeds.map((feed) => ({ id: `ical:${feed.id}`, name: feed.name }))],
       updatedAt,
     });
   }
@@ -232,7 +234,7 @@
     try {
       const responses = await Promise.all(ranges.map(({ from, to }) => {
         const query = new URLSearchParams({ from: dayInstant(from), to: dayInstant(to), timezone });
-        return request(`/google/events?${query.toString()}`, 'GET', undefined, controller.signal);
+        return request(`/google/events?${query.toString()}`, 'GET', undefined, controller.signal, 70000);
       }));
       if (controller.signal.aborted || ownGeneration !== generation || ownToken !== authToken() || !calendarVisible) return;
       const unique = new Map();
