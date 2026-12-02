@@ -110,3 +110,8 @@ read it before the public beta.
 Profile > Admin (founders only) shows counts: learners, Google sign-ins, phone calls, new this week, calls placed and
 calls that led to a plan, calls and sign-ups today, guests today. Downloads and Google Cloud cost show "not measured yet".
 Who is admin comes from the server setting ADMIN_EMAILS (ADR 0055). Jonas sets it once in Azure.
+
+## Item 17: Block App icons
+Every app on the block list gets a round badge with its first letter, drawn with existing tokens. Real logos would mean one
+web request per app to a third party that then learns which apps the student blocks, so they are not used in the browser.
+TODO: real logos in the desktop app, where the operating system already knows each app's icon.
