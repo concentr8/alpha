@@ -192,6 +192,11 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .chat-message p { max-width:92%; background:var(--ink); color:var(--surface); padding:var(--space-3) 18px; border-radius:18px; font-size:var(--text-lg); line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
 .preview-note.quiet{background:none;padding:0;margin:var(--space-2) 0 0;border-radius:0;font-size:var(--text-xs);line-height:1.2;color:var(--muted);text-align:center}
 .chat-message.agent-message{align-items:flex-start;gap:10px;margin-top:10px}
+/* Smoother chat: the box glides to its place and each message eases in. */
+@keyframes chat-msg-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.chat-message{animation:chat-msg-in .38s cubic-bezier(.22,1,.36,1) both}
+.check-in{transition:top .5s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1),margin .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){.chat-message{animation:none}.check-in{transition:none}}
 .chat-message.agent-message p{background:none;color:var(--ink);padding:0;border-radius:0;max-width:100%}
 .chat-actions{display:flex;flex-wrap:wrap;gap:6px}
 .chat-action{display:inline-flex;align-items:center;gap:var(--space-2);height:30px;padding:0 var(--space-3);border:1px solid var(--ink);border-radius:var(--radius-control);background:var(--surface);color:var(--ink);font:inherit;font-size:var(--text-sm);cursor:pointer}
@@ -697,6 +702,8 @@ html:fullscreen .sidebar,html:fullscreen #ai-toggle,html:fullscreen #resume-focu
 /* Why: hiding the sidebar must also remove its grid column, or the page is squeezed into the old sidebar width (found on screen). */
 html:fullscreen .app,html:fullscreen .app.inner-page,html:fullscreen .app.sidebar-collapsed,html:fullscreen .app.inner-page.sidebar-collapsed{grid-template-columns:minmax(0,1fr);min-width:0}
 html:fullscreen .agent{display:none}
+/* Why block: in full screen only one of workspace or page-content is shown; a grid let the other fall into an extra narrow column (squeezed session). */
+html:fullscreen .app,html:fullscreen .app.inner-page{display:block}html:fullscreen .app>.page-content,html:fullscreen .app>.workspace{width:100%;height:100dvh;box-sizing:border-box}
 html:fullscreen .focus-layout .timer-dial{width:min(70dvh,70vw);height:min(70dvh,70vw)}
 html:fullscreen .focus-layout .timer-value{font-size:clamp(48px,12dvh,120px)}
 .timer-dial{width:300px;height:300px;position:relative;display:grid;place-items:center}.timer-dial>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
