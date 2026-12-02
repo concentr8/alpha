@@ -1,0 +1,44 @@
+'use strict';
+// Run: node --test server/test/admin-stats.test.js
+// Checks the admin numbers (CON-75): only the accounts in ADMIN_EMAILS see them, and only counts are returned.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+process.env.DATA_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'c8-admin-')), 'data.json');
+process.env.APP_API_KEY = 'owner-key';
+process.env.ADMIN_EMAILS = 'founder@example.com, second@example.com';
+
+const { server, data } = require('../index.js');
+let base;
+test.before(async () => {
+  await new Promise((r) => server.listen(0, r));
+  base = `http://localhost:${server.address().port}`;
+  await fetch(`${base}/api/me`, { headers: { Authorization: 'Bearer owner-key' } }); // creates the owner record
+});
+test.after(() => server.close());
+
+const stats = () => fetch(`${base}/api/admin/stats`, { headers: { Authorization: 'Bearer owner-key' } });
+
+test('a student who is not a founder gets a 403', async () => {
+  data.users.owner.email = 'student@example.com';
+  assert.equal((await stats()).status, 403);
+});
+
+test('a founder gets counts only, and costs and downloads are unknown (null), never 0', async () => {
+  data.users.owner.email = 'Founder@Example.com';
+  const res = await stats();
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.downloads, null);
+  assert.equal(body.googleCloudCostUsd, null);
+  assert.equal(typeof body.learners, 'number');
+  assert.doesNotMatch(JSON.stringify(body), /@|\+1/);
+});
+
+test('/api/me tells the app whether to show the admin page', async () => {
+  const me = await (await fetch(`${base}/api/me`, { headers: { Authorization: 'Bearer owner-key' } })).json();
+  assert.equal(me.isAdmin, true);
+});

@@ -717,6 +717,33 @@ const CALL_LOG_MAX = 60;
 const COMMIT_WINDOW_MS = 30 * 60 * 1000;
 const IMPACT_DAYS = 14;
 
+// ---------- admin dashboard (CON-75): numbers for the founders only ----------
+// Why an environment setting: the founders' own addresses are not kept in the code. The founder sets ADMIN_EMAILS (comma
+// separated) in the server settings; while it is empty nobody is an admin. Listed in .env.example.
+const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((e) => e.trim()).filter(Boolean);
+const isAdmin = (u) => Boolean(u && u.email && ADMIN_EMAILS.includes(String(u.email).toLowerCase()));
+
+/** Counts only, no names, emails or phone numbers. Costs and downloads are not measured yet (null = unknown, never 0). */
+function adminStats(now = Date.now()) {
+  const users = Object.values(data.users).filter((u) => u.id !== 'owner');
+  const weekAgo = now - 7 * 24 * 3600 * 1000;
+  const logs = users.flatMap((u) => (Array.isArray(u.callLog) ? u.callLog : []));
+  const g = data.global || {};
+  return {
+    learners: users.length,
+    signedInWithGoogle: users.filter((u) => u.email).length,
+    withPhoneCall: users.filter((u) => phoneOf(u)).length,
+    newThisWeek: users.filter((u) => Date.parse(u.createdAt) >= weekAgo).length,
+    callsPlacedRecent: logs.length,
+    callsCommittedRecent: logs.filter((e) => e.outcome === 'committed').length,
+    callsToday: g.calls || 0,
+    signupsToday: g.signups || 0,
+    guestsToday: Object.keys(data.guests || {}).length,
+    downloads: null,
+    googleCloudCostUsd: null,
+  };
+}
+
 function logCall(u, kind) {
   if (!Array.isArray(u.callLog)) u.callLog = [];
   u.callLog.push({ at: new Date().toISOString(), kind, outcome: 'placed' });
@@ -1446,8 +1473,12 @@ async function route(req, res) {
       await refreshCanvas(u);
       return send(res, 200, { tasks: u.tasks });
     }
+    if (p === '/api/admin/stats' && m === 'GET') {
+      if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can see this.');
+      return send(res, 200, adminStats());
+    }
     if (p === '/api/me' && m === 'GET') {
-      return send(res, 200, { id: u.id, email: u.email || null, name: u.googleName || null, phoneNumber: phoneOf(u), callTime: u.callTime, callSlots: publicSlots(u), timezone: u.timezone, paused: u.paused });
+      return send(res, 200, { id: u.id, isAdmin: isAdmin(u), email: u.email || null, name: u.googleName || null, phoneNumber: phoneOf(u), callTime: u.callTime, callSlots: publicSlots(u), timezone: u.timezone, paused: u.paused });
     }
     if (p === '/api/me/impact' && m === 'GET') {
       return send(res, 200, { ...impactOf([u]), summary: await impactSummary(u) });
