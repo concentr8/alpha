@@ -21,7 +21,7 @@ test('task names never leave the device: the event has only time, tools, helpful
 test('the Toolbox shows the flow card and Settings has the switch', () => {
   assert.match(html, /window\.Concentr8Flow\?window\.Concentr8Flow\.card\(\)/);
   assert.match(html, /name="study" type="checkbox"/);
-  assert.match(html, /<script src="concentr8-flow\.js"><\/script>/);
+  assert.match(html, /<script src="concentr8-flow\.js\?v=\d+"><\/script>/);
 });
 test('Start now uses the existing focus session, which puts breathing first', () => {
   assert.match(js, /window\.FocusUI\.start\(\{ selected: flowTools\(\)/);
