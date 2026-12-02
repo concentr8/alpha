@@ -27,6 +27,11 @@ function settings(env) {
   } catch (_) { return null; }
 }
 
+/** Private calendar addresses (iCal) need only the encryption key, so they work before Google sign-in for Calendar is set up. */
+function feedSettings(env) {
+  return /^[a-f0-9]{64}$/i.test(env.TOKEN_ENCRYPTION_KEY || '') ? { key: Buffer.from(env.TOKEN_ENCRYPTION_KEY, 'hex') } : null;
+}
+
 function encrypt(token, userId, key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
@@ -186,11 +191,13 @@ function createGoogleCalendar({ env, users, save, authenticate, send,
     const p = url.pathname.replace(/\/+$/, ''), method = req.method;
     if (!p.startsWith('/google/')) return false;
     try {
-      const config = settings(env);
+      const googleConfig = settings(env), config = googleConfig || feedSettings(env);
       if (p === '/google/status' && method === 'GET') {
-        reply(res, 200, { configured: Boolean(config) }); return true;
+        reply(res, 200, config ? { configured: true, googleConfigured: Boolean(googleConfig) } : { configured: false }); return true;
       }
       if (!config) { reply(res, 503, { configured: false, error: 'Not set up yet' }); return true; }
+      const googleOnly = ['/google/login', '/google/callback'].includes(p) || (p === '/google/calendars' && method === 'POST');
+      if (googleOnly && !googleConfig) { reply(res, 503, { configured: true, googleConfigured: false, error: 'Google Calendar is not set up. Use a private calendar address instead.' }); return true; }
       if (p === '/google/login' && method === 'GET') {
         prune();
         const ticket = url.searchParams.get('ticket'), entry = tickets.get(ticket);
