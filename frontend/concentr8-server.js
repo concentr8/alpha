@@ -275,7 +275,7 @@
   }
   const adminKinds = (obj) => Object.entries(obj || {}).map(([k, n]) => `${esc(k)}: ${n}`).join(' · ') || 'none yet';
   // One card per group; each number is a label/value row so it stays readable at phone width.
-  const adminCard = (name, rows) => `<section class="report-card"><strong>${esc(name)}</strong><div style="display:grid;gap:var(--space-2);margin-top:var(--space-3)">${rows.map(([label, value]) => `<div class="report-split" style="margin:0;gap:var(--space-3)"><span>${esc(label)}</span><strong>${value}</strong></div>`).join('')}</div></section>`;
+  const adminCard = (name, rows) => `<section class="report-card"><strong>${esc(name)}</strong><div style="display:grid;gap:var(--space-2);margin-top:var(--space-3)">${rows.map(([label, value]) => `<div class="report-split" style="margin:0;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)"><span>${esc(label)}</span><strong style="font-size:var(--text-sm);text-align:right">${value}</strong></div>`).join('')}</div></section>`;
   async function fillAdminPage() {
     const box = document.getElementById('admin-stats');
     if (!box) return;
