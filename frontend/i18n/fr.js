@@ -81,7 +81,13 @@
   "Appearance": "Apparence",
   "Light": "Clair",
   "Night": "Nuit",
-  "High contrast": "Contraste élevé"
+  "High contrast": "Contraste élevé",
+  "Morning call": "Appel du matin",
+  "Midday call": "Appel de midi",
+  "Night call": "Appel du soir",
+  "Up to three daily calls to plan your next task. Time zone:": "Jusqu'à trois appels par jour pour planifier ta prochaine tâche. Fuseau horaire :",
+  "Pick a time for every call you switched on.": "Choisis une heure pour chaque appel activé.",
+  "Switch on at least one call.": "Active au moins un appel."
   };
   if (root.I18n) root.I18n.add('fr', entries);
   if (typeof module !== 'undefined') module.exports = entries;

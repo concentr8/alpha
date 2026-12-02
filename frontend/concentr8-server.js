@@ -260,14 +260,21 @@
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const timezone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) { return 'America/Los_Angeles'; } };
 
+  const t = (text) => (window.I18n ? window.I18n.t(text) : text);
+  // Why defaults: the morning call is on, the other two start off so nobody gets a call they did not ask for (same as the server).
+  const SLOT_DEFAULTS = { morning: { time: '08:00', enabled: true }, midday: { time: '12:30', enabled: false }, night: { time: '21:30', enabled: false } };
+  const SLOT_LABELS = { morning: 'Morning call', midday: 'Midday call', night: 'Night call' };
+  const slotsFromSettings = () => Object.fromEntries(Object.keys(SLOT_DEFAULTS).map((k) => [k, { ...SLOT_DEFAULTS[k], ...(settings.callSlots && settings.callSlots[k]), ...(k === 'morning' && settings.callTime && !(settings.callSlots && settings.callSlots.morning) ? { time: settings.callTime } : {}) }]));
+  const slotRow = (kind, slot) => `<div class="check-line" data-call-slot="${kind}"><label><input name="${kind}-on" type="checkbox"${slot.enabled ? ' checked' : ''}>${esc(t(SLOT_LABELS[kind]))}</label><input name="${kind}-time" type="time" aria-label="${esc(t(SLOT_LABELS[kind]))}" value="${esc(slot.time)}"></div>`;
+
   function callPage(heading) {
     const saved = Boolean(settings.token);
     return heading
       + '<!-- AI-GENERATED: no wireframe from Jack for this page; built from .product-form, .wire-button and .preview-note. -->'
       + '<form class="product-form profile-form" id="call-form" novalidate>'
       + `<label>Phone number (US)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="${saved && settings.phoneEnd ? `Saved: number ending in ${esc(settings.phoneEnd)}` : '+1 415 555 1234'}"></label>`
-      + `<label>Time of the call<input name="time" type="time" value="${esc(settings.callTime || '18:00')}"></label>`
-      + `<p class="detail-note">A daily call to plan your next task. Time zone: ${esc(timezone())}.</p>`
+      + Object.entries(slotsFromSettings()).map(([kind, slot]) => slotRow(kind, slot)).join('')
+      + `<p class="detail-note">Up to three daily calls to plan your next task. Time zone: ${esc(timezone())}.</p>`
       + '<label class="check-line"><input name="consent" type="checkbox"' + (settings.consent ? ' checked' : '') + '>I agree that Concentr8 calls this number at this time.</label>'
       + '<label data-recovery hidden>Invite or recovery code<input name="recovery" type="password" autocomplete="off"></label>'
       + '<div class="dialog-actions">'
@@ -296,26 +303,28 @@
 
   async function saveForm(form) {
     const phone = form.elements.phone.value.trim();
-    const callTime = form.elements.time.value;
+    const callSlots = Object.fromEntries(Object.keys(SLOT_DEFAULTS).map((k) => [k, { time: form.elements[k + '-time'].value, enabled: form.elements[k + '-on'].checked }]));
+    const callTime = callSlots.morning.time;
     if (!form.elements.consent.checked) { status('Please tick the box so we may call you.'); return; }
-    if (!callTime) { status('Pick the time of the call.'); return; }
+    if (Object.values(callSlots).some((slot) => slot.enabled && !slot.time)) { status('Pick a time for every call you switched on.'); return; }
+    if (!Object.values(callSlots).some((slot) => slot.enabled)) { status('Switch on at least one call.'); return; }
     if (!settings.token && !phone) { status('Enter your phone number.'); return; }
     status('Saving...');
     let r;
     if (settings.token) {
-      r = await request('/api/settings', 'POST', { callTime, timezone: timezone(), ...(phone ? { phoneNumber: phone } : {}) });
+      r = await request('/api/settings', 'POST', { callSlots, timezone: timezone(), ...(phone ? { phoneNumber: phone } : {}) });
     } else {
       const recovery = form.elements.recovery.value.trim();
       r = await request('/api/register', 'POST', { phoneNumber: phone, consent: true, callTime, timezone: timezone(), ...(recovery ? { inviteCode: recovery } : {}) });
-      if (r.ok) settings.token = r.data.token;
+      if (r.ok) { settings.token = r.data.token; r = await request('/api/settings', 'POST', { callSlots }); }
       else if (r.status === 403 || r.status === 409) form.querySelector('[data-recovery]').hidden = false;
     }
     if (!r.ok) { status(r.error); return; }
-    settings = { ...settings, callTime, consent: true, ...(phone ? { phoneEnd: phone.replace(/\D/g, '').slice(-4) } : {}) };
+    settings = { ...settings, callTime, callSlots, consent: true, ...(phone ? { phoneEnd: phone.replace(/\D/g, '').slice(-4) } : {}) };
     save(settings);
     await syncTasks();
     window.dispatchEvent(new CustomEvent('articul8:rerender'));
-    status('Saved. We will call you at ' + callTime + '.');
+    status('Saved. We will call you at ' + Object.values(callSlots).filter((slot) => slot.enabled).map((slot) => slot.time).join(', ') + '.');
   }
 
   async function callNow() {
