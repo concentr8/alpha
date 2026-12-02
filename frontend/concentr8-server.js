@@ -59,7 +59,7 @@
     // A reset or another tab may have removed the chat while the request ran.
     if (!app.state.chats.some(c => c.id === chatId)) return;
     const id = app.uid();
-    const list = actions.map((a) => ({ ...a, state: a.type === 'open_tool' ? 'shown' : 'pending' }));
+    const list = actions.map((a) => ({ ...a, state: a.type === 'open_tool' || a.type === 'show_diagram' ? 'shown' : 'pending' }));
     app.change((s) => {
       const chat = s.chats.find(c => c.id === chatId);
       chat.messages.push({ id, text, role: 'assistant', taskId: null, eventId: null, contextId: null, proposal: null, actions: list });

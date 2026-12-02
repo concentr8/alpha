@@ -1218,11 +1218,12 @@ const CHAT_SYSTEM_PROMPT = [
   'Keep replies to 1 to 3 short sentences, plain words, no lists, no headings, no emoji.',
   'Answer in the language the student writes in.',
   'Every task needs a time estimate before anything else happens with it. When the student names tasks, first say "First, let\'s figure out how long each one takes.", suggest the obvious times yourself (booking an appointment is about 5 minutes) and let the student confirm or change them.',
-  'You cannot see their screen, open apps or call them. The app lets you act only through the five tools below, always together with your normal reply, and you never say you used a tool.',
+  'You cannot see their screen, open apps or call them. The app lets you act only through the tools below, always together with your normal reply, and you never say you used a tool.',
   'add_todo: only when the student clearly says something they have to do ("I need to email my professor by Monday") and you know how many minutes it takes; if the time is missing, ask for it first. Never for questions, feelings or ideas, and only say a task was added after you used it.',
   'suggest_todo: when something might be a task and you are not sure. suggest_calendar: when a concrete time slot would help, in the student\'s local time.',
   'complete_todo: only when the student says they finished one of their open tasks; use the exact title from their list. Never for tasks that are not on the list.',
   'open_tool: when one tool of the app would help right now, and for the timer only after the student agreed to a plan or asked for it. Use at most two tools per answer.',
+  'show_diagram: when the student asks what something is or how it is built (a degree, a course, an exam, a process, a plan), draw it with this tool instead of explaining in long text: a center, three to five groups, a few short items per group. Your reply text stays one short sentence.',
   'The student may list their open tasks. Use them only when they help; never invent tasks or deadlines.',
 ].join(' ');
 
@@ -1230,6 +1231,8 @@ const CHAT_SYSTEM_PROMPT = [
 // can simply be dropped. The server checks every call (cleanActions); the app decides what really happens.
 const CHAT_TOOL_IDS = ['timer', 'body', 'music', 'block', 'breathing', 'meditation', 'checklist'];
 const MAX_CHAT_ACTIONS = 2;
+const MAX_DIAGRAM_GROUPS = 6;
+const MAX_DIAGRAM_ITEMS = 6;
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const TITLE_SCHEMA = { type: 'string', description: 'Short task title in the language of the student, at most 120 characters' };
 const MAX_TASK_MINUTES = 480; // 8 hours: longer than that is several tasks, not one
@@ -1244,6 +1247,19 @@ const CHAT_TOOLS = [
     input_schema: { type: 'object', properties: { title: TITLE_SCHEMA, start: { type: 'string' }, end: { type: 'string' } }, required: ['title', 'start', 'end'] },
   },
   { name: 'complete_todo', description: 'Offer a button to mark one open task as done, when the student said they finished it. Use the exact title from their list.', input_schema: { type: 'object', properties: { title: TITLE_SCHEMA }, required: ['title'] } },
+  {
+    name: 'show_diagram',
+    description: 'Draw a small map in the chat: a center and groups with short items. Use it to show what something is made of.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        title: TITLE_SCHEMA,
+        center: { type: 'string', description: 'The thing in the middle, at most 60 characters' },
+        groups: { type: 'array', maxItems: MAX_DIAGRAM_GROUPS, items: { type: 'object', properties: { name: { type: 'string' }, items: { type: 'array', maxItems: MAX_DIAGRAM_ITEMS, items: { type: 'string' } } }, required: ['name', 'items'] } },
+      },
+      required: ['title', 'center', 'groups'],
+    },
+  },
   { name: 'open_tool', description: 'Offer a card that opens one tool of the app.', input_schema: { type: 'object', properties: { tool: { type: 'string', enum: CHAT_TOOL_IDS } }, required: ['tool'] } },
 ];
 
@@ -1254,6 +1270,16 @@ const validMinutes = (v) => (Number.isInteger(v) && v >= 1 && v <= MAX_TASK_MINU
 const validDay = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v ? v : null);
 
 const validLocalTime = (v) => typeof v === 'string' && LOCAL_TIME.test(v) && Number.isFinite(Date.parse(`${v}Z`)) && new Date(`${v}Z`).toISOString().slice(0, 16) === v;
+
+/** A diagram is plain text only (no markup from the model ever reaches the page): short strings in a fixed shape, else null. */
+function cleanDiagram(input) {
+  const center = oneLine(input.center, 60);
+  const groups = (Array.isArray(input.groups) ? input.groups : []).slice(0, MAX_DIAGRAM_GROUPS).map((g) => ({
+    name: oneLine(g && g.name, 40),
+    items: (Array.isArray(g && g.items) ? g.items : []).slice(0, MAX_DIAGRAM_ITEMS).map((i) => oneLine(i, 50)).filter(Boolean),
+  })).filter((g) => g.name && g.items.length);
+  return center && groups.length ? { center, groups } : null;
+}
 
 /** The tool calls of one Claude answer -> at most two checked actions. Anything odd is dropped, the reply text stays. */
 function cleanActions(blocks) {
@@ -1272,6 +1298,9 @@ function cleanActions(blocks) {
       action = { type: 'suggest_calendar', title, start: input.start, end: input.end };
     } else if (block.name === 'complete_todo' && title) {
       action = { type: 'complete_todo', title };
+    } else if (block.name === 'show_diagram' && title) {
+      const diagram = cleanDiagram(input);
+      if (diagram) action = { type: 'show_diagram', title, ...diagram };
     } else if (block.name === 'open_tool' && CHAT_TOOL_IDS.includes(input.tool)) action = { type: 'open_tool', tool: input.tool };
     if (action && !actions.some((a) => JSON.stringify(a) === JSON.stringify(action))) actions.push(action);
   }

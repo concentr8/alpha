@@ -199,6 +199,8 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .chat-action.quiet{border-color:transparent;color:var(--muted);padding:0 var(--space-2)}
 .chat-action kbd{font:inherit;font-size:var(--text-xs);color:var(--muted);border-left:1px solid var(--control);padding-left:var(--space-2)}
 .chat-note{margin:0;font-size:var(--text-sm);color:var(--muted)}
+/* AI-GENERATED: the diagram card in the chat is built from existing tokens until Jack draws it. */
+.chat-diagram{margin:var(--space-3) 0;padding:var(--space-4);border:1px solid var(--line);border-radius:12px;background:var(--surface)}.chat-diagram figcaption{font-size:var(--text-sm);color:var(--muted);margin-bottom:var(--space-3)}.chat-diagram-center{display:inline-block;padding:var(--space-2) var(--space-4);border-radius:8px;background:var(--ink);color:var(--surface);font-weight:600;margin-bottom:var(--space-4)}.chat-diagram-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--space-3);border-top:1px solid var(--line);padding-top:var(--space-3)}.chat-diagram-group h4{margin:0 0 var(--space-2);font-size:var(--text-sm)}.chat-diagram-group ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.chat-diagram-group li{font-size:var(--text-sm);padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
 .chat-note::before{content:"\2713";margin-right:6px}
 .chat-undo{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .chat-tool{display:flex;align-items:center;gap:var(--space-3);width:min(380px,100%);box-sizing:border-box;padding:var(--space-2) var(--space-2) var(--space-2) 14px;border:1px solid var(--line);border-radius:var(--radius-panel);background:var(--surface)}
@@ -3007,6 +3009,10 @@ function setAgent(open, focusInput=true) {
         const tool=Product.tool(action.tool);
         if(!tool)return '';
         return `<div class="chat-tool"><span class="chat-tool-icon">${Product.icon(Product.paths[tool.icon]||'',18)}</span><span class="chat-tool-name">${escapeHtml(tool.name)}</span><button type="button" class="chat-action solid" data-chat-tool="${escapeHtml(action.tool)}">Open</button></div>`;
+      }
+      if(action.type==='show_diagram'){
+        const groups=(action.groups||[]).map(g=>`<div class="chat-diagram-group"><h4>${escapeHtml(g.name)}</h4><ul>${(g.items||[]).map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul></div>`).join('');
+        return `<figure class="chat-diagram"><figcaption>${title}</figcaption><div class="chat-diagram-center">${escapeHtml(action.center||'')}</div><div class="chat-diagram-groups">${groups}</div></figure>`;
       }
       if(action.state==='done'&&action.type==='complete_todo')return `<p class="chat-note">Marked as done: ${title}</p>`;
       if(action.state==='done'&&action.type==='suggest_calendar')return `<p class="chat-note">Added to calendar: ${title}</p>`;
