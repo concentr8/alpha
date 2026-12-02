@@ -124,3 +124,7 @@ button needs the Google settings. The app also uses iCal events when it places t
 ## Item 3c: Big calendars no longer block the calendar page (CON-90)
 A very large private calendar took about a minute to download. Now the last copy is served at once and refreshed in the
 background (at most one refresh per calendar at a time). Only the very first load waits.
+
+## Item 19: People photos (CON-75)
+Body Doubling and the Room show a portrait photo instead of a letter. The server downloads six small Pixabay previews
+once a day and serves them itself (Pixabay does not allow hotlinking). If there is no photo, the letter stays.

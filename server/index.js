@@ -15,6 +15,7 @@ const voice = require('./voice');
 const { createGoogleCalendar } = require('./google-calendar');
 const { createGoogleSignin, settings: googleSigninSettings } = require('./google-signin');
 const { checkCanvas, checkPixabay } = require('./key-checks');
+const { createPeoplePhotos } = require('./people-photos');
 
 const env = process.env;
 const PORT = Number(env.PORT || 3000);
@@ -369,6 +370,7 @@ async function claudeUnderstand(u, speech) {
 // ---------- do the bCourses token and the Pixabay key work? ----------
 // Same idea as Claude below: the last outcome, with no secret in it, shown in /api/health (server/key-checks.js).
 const keyStatus = { bcourses: null, pixabay: null };
+const peoplePhotos = createPeoplePhotos({ env });
 async function runKeyChecks() {
   keyStatus.bcourses = await checkCanvas(env);
   keyStatus.pixabay = await checkPixabay(env);
@@ -1341,6 +1343,11 @@ async function route(req, res) {
     const users = Object.values(data.users);
     const all = impactOf(users);
     return send(res, 200, { ...all, students: users.filter((x) => (x.callLog || []).length > 0).length });
+  }
+  const photoMatch = /^\/api\/people-photos\/(\d)$/.exec(p);
+  if (photoMatch && m === 'GET') {
+    const image = await peoplePhotos.photo(Number(photoMatch[1]));
+    return image ? send(res, 200, image, 'image/jpeg') : send(res, 404, { error: 'No photo.' });
   }
   if (p === '/api/health' && m === 'GET') {
     return send(res, 200, {
