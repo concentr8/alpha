@@ -120,3 +120,7 @@ TODO: real logos in the desktop app, where the operating system already knows ea
 Found by trying a real address on the live server: it answered "Not set up yet" because the calendar routes needed the
 Google client and redirect settings even for iCal. Now iCal needs only TOKEN_ENCRYPTION_KEY; only the "Connect Google"
 button needs the Google settings. The app also uses iCal events when it places tasks into free time.
+
+## Item 3c: Big calendars no longer block the calendar page (CON-90)
+A very large private calendar took about a minute to download. Now the last copy is served at once and refreshed in the
+background (at most one refresh per calendar at a time). Only the very first load waits.
