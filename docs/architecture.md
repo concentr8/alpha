@@ -194,6 +194,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/admin-page.test.js | Tests: the admin page is only offered to admins | New |
 | frontend/test/app-icons.test.js | Tests: block list letter badges, no logo requests | New |
 | server/test/admin-stats.test.js | Tests: only ADMIN_EMAILS may read /api/admin/stats, counts only | New |
+| server/test/ical-refresh.test.js | Tests: an old calendar copy is served at once and refreshed in the background | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |
 

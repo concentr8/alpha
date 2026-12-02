@@ -175,17 +175,23 @@ function createGoogleCalendar({ env, users, save, authenticate, send,
   // Private iCal addresses (CON-90): no Google permission, so no warning screen for students.
   const feedCache = new Map();
   const MAX_FEEDS = 3, FEED_CACHE_MS = 15 * 60000; // big calendars take many seconds to download, so they are kept longer
+  const refreshing = new Set();
+  async function downloadFeed(user, config, feed) {
+    const parsed = ical.parseIcs(await ical.fetchFeed(decrypt(feed.address, user.id, config.key), fetchImpl));
+    feedCache.set(`${user.id}:${feed.id}`, { parsed, expires: now() + FEED_CACHE_MS });
+    return parsed;
+  }
+  // Why stale-while-refresh: a big calendar takes about a minute to download and read. After the first time the student gets the
+  // old copy at once and the new one is fetched in the background, so the calendar page never waits again.
   async function loadFeed(user, config, feed) {
     const key = `${user.id}:${feed.id}`, cached = feedCache.get(key);
     if (cached && cached.expires > now()) return cached.parsed;
-    try {
-      const parsed = ical.parseIcs(await ical.fetchFeed(decrypt(feed.address, user.id, config.key), fetchImpl));
-      feedCache.set(key, { parsed, expires: now() + FEED_CACHE_MS });
-      return parsed;
-    } catch (err) {
-      if (cached) return cached.parsed; // an old copy is better than an empty calendar when the provider is slow
-      throw err;
+    if (!cached) return downloadFeed(user, config, feed);
+    if (!refreshing.has(key)) {
+      refreshing.add(key);
+      downloadFeed(user, config, feed).catch(() => {}).finally(() => refreshing.delete(key));
     }
+    return cached.parsed;
   }
   async function feedEvents(user, config, from, to, zone) {
     const lists = await Promise.all((user.icalFeeds || []).map(async feed =>
