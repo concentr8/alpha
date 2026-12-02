@@ -139,3 +139,6 @@ Optional sync (ADR 0057): Settings switch, server stores one copy, newest save w
 ## Item 22: Admin downloads (CON-85)
 The Admin page shows the real number of app downloads (sum of the GitHub release files, cached one hour). TODO: Google Cloud cost
 needs access to the billing data and stays "not measured yet".
+
+## Item 23: Full-screen focus (CON-70)
+A "Full screen" button on the focus page uses the browser's full screen: sidebar and AI button hide, the clock grows, Esc leaves.
