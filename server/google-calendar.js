@@ -4,6 +4,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const ical = require('./ical-feed');
 const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const CALENDAR_URL = 'https://www.googleapis.com/calendar/v3';
@@ -166,6 +167,21 @@ function createGoogleCalendar({ env, users, save, authenticate, send,
     generations.set(userId, (generations.get(userId) || 0) + 1);
     for (const map of [tickets, states]) for (const [id, entry] of map) if (entry.userId === userId) map.delete(id);
   }
+  // Private iCal addresses (CON-90): no Google permission, so no warning screen for students.
+  const feedCache = new Map();
+  const MAX_FEEDS = 3, FEED_CACHE_MS = 5 * 60000;
+  async function loadFeed(user, config, feed) {
+    const key = `${user.id}:${feed.id}`, cached = feedCache.get(key);
+    if (cached && cached.expires > now()) return cached.parsed;
+    const parsed = ical.parseIcs(await ical.fetchFeed(decrypt(feed.address, user.id, config.key), fetchImpl));
+    feedCache.set(key, { parsed, expires: now() + FEED_CACHE_MS });
+    return parsed;
+  }
+  async function feedEvents(user, config, from, to, zone) {
+    const lists = await Promise.all((user.icalFeeds || []).map(async feed =>
+      ical.eventsInRange(await loadFeed(user, config, feed), feed.id, Date.parse(from), Date.parse(to), zone)));
+    return lists.flat();
+  }
   async function handle(req, res, url) {
     const p = url.pathname.replace(/\/+$/, ''), method = req.method;
     if (!p.startsWith('/google/')) return false;
@@ -231,16 +247,17 @@ function createGoogleCalendar({ env, users, save, authenticate, send,
         reply(res, 200, { authorizationUrl: launch.href }); return true;
       }
       if (p === '/google/calendars' && method === 'GET') {
-        const connected = Boolean(user.googleCalendar?.refreshToken);
+        const googleConnected = Boolean(user.googleCalendar?.refreshToken), feeds = user.icalFeeds || [];
+        const connected = googleConnected || feeds.length > 0;
         let list = [];
-        try { if (connected) list = await calendars(user, config); }
+        try { if (googleConnected) list = await calendars(user, config); }
         catch (err) {
           reply(res, err.status || 502, { configured: true, connected: true,
             error: err.status ? err.message : 'Google Calendar is unavailable. Try again.' });
           return true;
         }
-        reply(res, 200, { configured: true, connected, timezone: user.timezone,
-          calendars: list,
+        reply(res, 200, { configured: true, connected, googleConnected, timezone: user.timezone,
+          calendars: list, icalFeeds: feeds.map(f => ({ id: f.id, name: f.name })),
           selectedIds: user.googleCalendar?.selectedIds || [] }); return true;
       }
       if (p === '/google/calendars' && method === 'POST') {
@@ -265,11 +282,14 @@ function createGoogleCalendar({ env, users, save, authenticate, send,
         const instant = value => /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(value) && Number.isFinite(Date.parse(value));
         const range = Date.parse(to) - Date.parse(from);
         if (!instant(from) || !instant(to) || range <= 0 || range > 62 * 86400000) throw error(400, 'Choose a valid calendar range of at most 62 days.');
-        const selectedIds = user.googleCalendar?.selectedIds;
-        if (!selectedIds) throw error(409, 'Connect Google Calendar in Settings first.');
+        const selectedIds = user.googleCalendar?.selectedIds, feeds = user.icalFeeds || [];
+        if (!selectedIds && !feeds.length) throw error(409, 'Connect your calendar in Settings first.');
         const record = user.googleCalendar;
-        const available = (await calendars(user, config)).filter(c => selectedIds.includes(c.id));
-        if (available.length !== selectedIds.length) throw error(409, 'A selected calendar is no longer available. Choose calendars in Settings.');
+        let available = [];
+        if (selectedIds) {
+          available = (await calendars(user, config)).filter(c => selectedIds.includes(c.id));
+          if (available.length !== selectedIds.length) throw error(409, 'A selected calendar is no longer available. Choose calendars in Settings.');
+        }
         const results = await Promise.all(available.map(async calendar => {
           const items = await pages(user, config, `/calendars/${encodeURIComponent(calendar.id)}/events`, {
             timeMin: from, timeMax: to, timeZone: zone, singleEvents: 'true',
@@ -277,9 +297,29 @@ function createGoogleCalendar({ env, users, save, authenticate, send,
           });
           return items.map(item => eventView(item, calendar.id, zone)).filter(Boolean);
         }));
-        assertCurrent(user, record);
-        reply(res, 200, { events: results.flat(), calendars: available.map(c => ({ id: c.id, name: c.name })),
+        const fromFeeds = await feedEvents(user, config, from, to, zone);
+        if (selectedIds) assertCurrent(user, record);
+        reply(res, 200, { events: [...results.flat(), ...fromFeeds],
+          calendars: [...available.map(c => ({ id: c.id, name: c.name })), ...feeds.map(f => ({ id: `ical:${f.id}`, name: f.name }))],
           timezone: zone, updatedAt: new Date(now()).toISOString() }); return true;
+      }
+      if (p === '/google/ical' && method === 'POST') {
+        const body = await readJson(req), feeds = user.icalFeeds || [];
+        if (feeds.length >= MAX_FEEDS) throw error(400, 'You can connect up to three calendars. Remove one first.');
+        const address = ical.checkAddress(body.address);
+        const parsed = ical.parseIcs(await ical.fetchFeed(address, fetchImpl));
+        const feed = { id: random().slice(0, 12), name: String(parsed.name || 'Calendar').slice(0, 100),
+          address: encrypt(address, user.id, config.key) };
+        user.icalFeeds = [...feeds, feed];
+        save();
+        reply(res, 200, { ok: true, id: feed.id, name: feed.name }); return true;
+      }
+      if (p === '/google/ical/remove' && method === 'POST') {
+        const body = await readJson(req);
+        user.icalFeeds = (user.icalFeeds || []).filter(f => f.id !== body.id);
+        feedCache.delete(`${user.id}:${body.id}`);
+        save();
+        reply(res, 200, { ok: true }); return true;
       }
       if (p === '/google/disconnect' && method === 'POST') {
         const record = user.googleCalendar;

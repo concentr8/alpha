@@ -38,6 +38,7 @@
   let accountToken = null;
   let configured = false;
   let connected = false;
+  let icalFeeds = []; // private calendar addresses (CON-90): no Google permission screen
   let allCalendars = [];
   let selectedIds = [];
   let updatedAt = null;
@@ -62,6 +63,7 @@
     + '<p class="preview-note">Read-only connection.</p>'
     + '<p class="google-calendar-status" data-google-status role="status" aria-live="polite">Checking Google Calendar setup…</p>'
     + '<section data-google-calendar-list hidden><h3>Calendars</h3><p class="detail-note">Select up to 3.</p><div class="cal-field"><div data-google-calendar-options></div></div><p class="detail-note" data-google-selection-count></p></section>'
+    + '<section data-ical><h3>' + t('Private calendar address') + '</h3><p class="detail-note">' + t('No Google permission screen. In Google Calendar open Settings, choose your calendar and copy the "Secret address in iCal format". Paste it here.') + '</p><div data-ical-feeds></div><div class="cal-field"><input type="url" data-ical-input placeholder="https://calendar.google.com/calendar/ical/…" autocomplete="off" aria-label="Private calendar address"></div><button class="wire-button" type="button" data-ical-add>' + t('Add calendar') + '</button></section>'
     + '<p class="cal-error" data-google-error role="alert" hidden></p>'
     + '<div class="dialog-actions"><button class="wire-button" type="button" data-google-browser hidden>Open in browser</button><button class="wire-button" type="button" data-google-connect>Connect Google Calendar</button><button class="wire-button" type="button" data-google-save hidden>Save selection</button><button class="wire-button" type="button" data-google-disconnect hidden>Disconnect</button></div>';
   document.body.append(dialog);
@@ -169,6 +171,7 @@
   }
 
   function normalizeCalendars(data) {
+    icalFeeds = Array.isArray(data.icalFeeds) ? data.icalFeeds.filter((feed) => feed && feed.id).map((feed) => ({ id: String(feed.id), name: String(feed.name || 'Calendar') })) : [];
     allCalendars = Array.isArray(data.calendars) ? data.calendars
       .filter((calendar) => calendar && calendar.id != null)
       .map((calendar) => ({ id: String(calendar.id), name: String(calendar.name || 'Google calendar'), selected: !!calendar.selected })) : [];
@@ -181,8 +184,11 @@
     const list = dialog.querySelector('[data-google-calendar-list]');
     const options = dialog.querySelector('[data-google-calendar-options]');
     const count = dialog.querySelector('[data-google-selection-count]');
+    const feedBox = dialog.querySelector('[data-ical-feeds]');
+    if (feedBox) feedBox.innerHTML = icalFeeds.map((feed) => `<div class="google-calendar-option"><span>${esc(feed.name)}</span><button class="wire-button" type="button" data-ical-remove="${esc(feed.id)}">${esc(t('Remove'))}</button></div>`).join('');
     if (!list || !options) return;
-    list.hidden = !connected;
+    const googleShown = connected && allCalendars.length > 0;
+    list.hidden = !googleShown;
     options.innerHTML = allCalendars.length
       ? allCalendars.map((calendar) => {
         const selected = selectedIds.includes(calendar.id);
@@ -191,8 +197,8 @@
       }).join('')
       : '<p class="empty-message">No calendars were returned for this account.</p>';
     if (count) count.textContent = `${selectedIds.length} of 3 selected`;
-    dialog.querySelector('[data-google-save]').hidden = !connected;
-    dialog.querySelector('[data-google-disconnect]').hidden = !connected;
+    dialog.querySelector('[data-google-save]').hidden = !googleShown;
+    dialog.querySelector('[data-google-disconnect]').hidden = !googleShown;
   }
 
   function updateCalendarStatus(status, message = '') {
@@ -210,7 +216,7 @@
   }
 
   async function refreshEvents(force = false) {
-    if (!calendarVisible || !connected || !selectedIds.length || !activeRange) return;
+    if (!calendarVisible || !connected || !(selectedIds.length || icalFeeds.length) || !activeRange) return;
     if (!force && Date.now() - lastRefresh < 5 * 60 * 1000) return;
     eventController?.abort();
     const controller = new AbortController();
@@ -559,6 +565,26 @@
     }
   }
 
+  async function addIcal() {
+    const input = dialog.querySelector('[data-ical-input]');
+    showError('');
+    try {
+      await request('/google/ical', 'POST', { address: input.value.trim() });
+      input.value = '';
+      await loadAccount();
+      lastRefresh = 0;
+      await refreshEvents(true);
+    } catch (error) { showError(error.message); }
+  }
+
+  async function removeIcal(id) {
+    showError('');
+    try {
+      await request('/google/ical/remove', 'POST', { id });
+      await loadAccount();
+    } catch (error) { showError(error.message); }
+  }
+
   async function disconnect() {
     const button = dialog.querySelector('[data-google-disconnect]');
     button.disabled = true;
@@ -634,6 +660,9 @@
     if (event.target.closest('[data-google-browser]')) openBrowser();
     if (event.target.closest('[data-google-save]')) saveCalendars();
     if (event.target.closest('[data-google-disconnect]')) disconnect();
+    if (event.target.closest('[data-ical-add]')) addIcal();
+    const removeButton = event.target.closest('[data-ical-remove]');
+    if (removeButton) removeIcal(removeButton.dataset.icalRemove);
   });
   document.addEventListener('change', (event) => {
     const input = event.target.closest('[data-google-calendar-id]');

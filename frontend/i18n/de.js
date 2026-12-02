@@ -73,7 +73,11 @@
   "Overdue today": "Heute überfällig",
   "Your browser blocked the Google window.": "Dein Browser hat das Google-Fenster blockiert.",
   "The sign-in window was blocked. Open it in your browser.": "Das Anmeldefenster wurde blockiert. Öffne es in deinem Browser.",
-  "Enter": "Enter"
+  "Enter": "Enter",
+  "Private calendar address": "Private Kalenderadresse",
+  "Add calendar": "Kalender hinzufügen",
+  "Remove": "Entfernen",
+  "No Google permission screen. In Google Calendar open Settings, choose your calendar and copy the \"Secret address in iCal format\". Paste it here.": "Ohne Google-Berechtigungsfenster. Öffne in Google Kalender die Einstellungen, wähle deinen Kalender und kopiere die „Geheime Adresse im iCal-Format“. Füge sie hier ein."
   };
   if (root.I18n) root.I18n.add('de', entries);
   if (typeof module !== 'undefined') module.exports = entries;

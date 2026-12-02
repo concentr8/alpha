@@ -32,3 +32,7 @@ The line that marks the current time was drawn over the sticky "Due" row when th
 "Due" row now sit above the line (z-index 4 instead of 2). Nothing else changes in the picture.
 Finding: Connect Google Calendar asks for a sensitive Google scope that Google has not verified, so students see a warning.
 Sign in with Google itself (openid, email, profile) has no warning. Next: connect the calendar without that scope.
+
+## Item 3b: Calendar with the private iCal address (CON-90)
+Calendar settings get a field "Private calendar address". The server reads it (read-only, encrypted at rest, up to three).
+See ADR 0052. Test: server/test/ical-feed.test.js; live: add a real address and see events on the right days.
