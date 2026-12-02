@@ -87,7 +87,16 @@
   "Night call": "Nachtanruf",
   "Up to three daily calls to plan your next task. Time zone:": "Bis zu drei Anrufe pro Tag, um deine nächste Aufgabe zu planen. Zeitzone:",
   "Pick a time for every call you switched on.": "Wähle eine Zeit für jeden eingeschalteten Anruf.",
-  "Switch on at least one call.": "Schalte mindestens einen Anruf ein."
+  "Switch on at least one call.": "Schalte mindestens einen Anruf ein.",
+  "Plans": "Tarife",
+  "Billing": "Abrechnung",
+  "You are on the Free plan. Paying and invoices are not connected yet.": "Du nutzt den Free-Tarif. Bezahlen und Rechnungen sind noch nicht verbunden.",
+  "AI generated: plans and billing are a placeholder.": "KI-generiert: Tarife und Abrechnung sind ein Platzhalter.",
+  "Report history, bCourses sync, video rooms and team overview.": "Berichtsverlauf, bCourses-Sync, Videoräume und Team-Übersicht.",
+  "Everything in Free.": "Alles aus Free.",
+  "Everything in Plus.": "Alles aus Plus.",
+  "$9.99 per month": "$9.99 pro Monat",
+  "$47.99 per month": "$47.99 pro Monat"
   };
   if (root.I18n) root.I18n.add('de', entries);
   if (typeof module !== 'undefined') module.exports = entries;
