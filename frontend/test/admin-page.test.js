@@ -19,3 +19,12 @@ test('the app learns admin status from the server, not from the browser', () => 
 test('unknown numbers read "not measured yet", never 0', () => {
   assert.match(js, /v === null \|\| v === undefined \? 'not measured yet'/);
 });
+
+test('the admin page groups numbers and draws a sign-up and call trend', () => {
+  assert.match(js, /ADMIN_GROUPS/);
+  assert.match(js, /adminBars\('Sign-ups'/);
+  assert.match(js, /adminBars\('Calls'/);
+});
+test('the Block App tile uses a circle with a slash, not the old box icon', () => {
+  assert.match(html, /block:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM5\.6 5\.6l12\.8 12\.8'/);
+});

@@ -259,16 +259,33 @@
 
   // --- Admin numbers (Profile > Admin, founders only; the server refuses everyone else) ---
   // AI-GENERATED: no wireframe from Jack for this page; built from .profile-detail.
-  const ADMIN_ROWS = [['learners', 'Learners'], ['signedInWithGoogle', 'Signed in with Google'], ['withPhoneCall', 'With a phone call'], ['newThisWeek', 'New this week'], ['callsPlacedRecent', 'Calls placed (recent)'], ['callsCommittedRecent', 'Calls that led to a plan (recent)'], ['callsToday', 'Calls today'], ['signupsToday', 'Sign-ups today'], ['guestsToday', 'Guests chatting today'], ['downloads', 'Downloads'], ['googleCloudCostUsd', 'Google Cloud cost (USD)']];
+  const ADMIN_GROUPS = [
+    ['People', [['learners', 'Learners'], ['signedInWithGoogle', 'Signed in with Google'], ['newThisWeek', 'New this week'], ['signupsToday', 'Sign-ups today'], ['guestsToday', 'Guests chatting today'], ['withSync', 'With device sync on'], ['downloads', 'Downloads']]],
+    ['Phone calls', [['withPhoneCall', 'With a phone call'], ['callsToday', 'Calls today'], ['callsPlacedRecent', 'Calls placed (recent)'], ['callsCommittedRecent', 'Calls that led to a plan (recent)'], ['commitRatePercent', 'Plan rate (%)'], ['medianSecondsToCommit', 'Median seconds until a plan'], ['callsFailedRecent', 'Calls that failed (recent)'], ['pausedCalls', 'Said stop (paused)']]],
+    ['Tasks', [['withOpenTasks', 'Learners with open tasks'], ['openTasksTotal', 'Open tasks in total']]],
+    ['Cost', [['googleCloudCostUsd', 'Google Cloud cost (USD)']]],
+  ];
   const adminValue = (v) => (v === null || v === undefined ? 'not measured yet' : esc(v));
+  // A bar chart made of plain divs: one bar per day, the height is the count; no library needed.
+  function adminBars(title, days, counts) {
+    const max = Math.max(1, ...counts);
+    const bars = counts.map((n, i) => `<span title="${esc(days[i])}: ${n}" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:11px"><span>${n || ''}</span><span style="width:100%;height:${Math.round((n / max) * 56) + 2}px;background:var(--ink);opacity:${n ? 1 : .15}"></span></span>`).join('');
+    return `<h3>${esc(title)} (last ${counts.length} days)</h3><div style="display:flex;gap:3px;align-items:flex-end;height:84px">${bars}</div>`;
+  }
+  const adminKinds = (obj) => Object.entries(obj || {}).map(([k, n]) => `${esc(k)}: ${n}`).join(' · ') || 'none yet';
   async function fillAdminPage() {
     const box = document.getElementById('admin-stats');
     if (!box) return;
     const r = await request('/api/admin/stats', 'GET');
-    box.innerHTML = r.ok ? ADMIN_ROWS.map(([key, label]) => `<p><strong>${label}</strong>: ${adminValue(r.data[key])}</p>`).join('') : `<p>${esc(r.error)}</p>`;
+    if (!r.ok) { box.innerHTML = `<p>${esc(r.error)}</p>`; return; }
+    const d = r.data;
+    const groups = ADMIN_GROUPS.map(([name, rows]) => `<h2>${name}</h2>` + rows.map(([key, label]) => `<p><strong>${label}</strong>: ${adminValue(d[key])}</p>`).join('')).join('');
+    const extra = `<p><strong>Calls by kind</strong>: ${adminKinds(d.callsByKind)}</p><p><strong>Learners with a slot on</strong>: ${adminKinds(d.usersWithSlot)}</p>`;
+    const charts = Array.isArray(d.trendDays) ? adminBars('Sign-ups', d.trendDays, d.signupsPerDay) + adminBars('Calls', d.trendDays, d.callsPerDay) : '';
+    box.innerHTML = charts + groups + extra;
   }
   function adminPage(heading) {
-    return heading + '<div class="profile-detail"><p>Numbers only, no names or phone numbers. TODO: Google Cloud cost is not connected yet.</p><div id="admin-stats"><p>Loading...</p></div></div>';
+    return heading + '<div class="profile-detail"><p>Numbers only, no names or phone numbers. TODO: Google Cloud cost needs billing access; the Anthropic and Microsoft invoices arrive by mail.</p><div id="admin-stats"><p>Loading...</p></div></div>';
   }
 
   // --- Phone call setup (Profile > Phone call) ---

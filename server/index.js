@@ -745,6 +745,38 @@ function adminStats(now = Date.now()) {
     guestsToday: Object.keys(data.guests || {}).length,
     downloads: null,
     googleCloudCostUsd: null,
+    ...adminDetails(users, logs, now),
+  };
+}
+
+const ADMIN_DAYS = 14;
+const dayKey = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+/** More counts for the Admin page: a 14-day trend, how calls ended, who uses which slot. Still no names or numbers. */
+function adminDetails(users, logs, now) {
+  const days = Array.from({ length: ADMIN_DAYS }, (_, i) => dayKey(now - (ADMIN_DAYS - 1 - i) * 864e5));
+  const countPerDay = (times) => days.map((d) => times.filter((t) => Number.isFinite(t) && dayKey(t) === d).length);
+  const placed = logs.length;
+  const committed = logs.filter((e) => e.outcome === 'committed').length;
+  const byKind = {};
+  for (const e of logs) byKind[e.kind || 'other'] = (byKind[e.kind || 'other'] || 0) + 1;
+  const slotOn = { morning: 0, midday: 0, night: 0 };
+  for (const u of users) for (const k of Object.keys(slotOn)) if (u.callSlots && u.callSlots[k] && u.callSlots[k].enabled) slotOn[k] += 1;
+  const openTasks = users.map((u) => (Array.isArray(u.tasks) ? u.tasks.filter((t) => !t.done).length : 0));
+  const impact = impactOf(users);
+  return {
+    trendDays: days,
+    signupsPerDay: countPerDay(users.map((u) => Date.parse(u.createdAt))),
+    callsPerDay: countPerDay(logs.map((e) => Date.parse(e.at))),
+    commitRatePercent: placed ? Math.round((committed / placed) * 100) : null,
+    medianSecondsToCommit: impact.medianSecondsToCommit,
+    callsByKind: byKind,
+    usersWithSlot: slotOn,
+    pausedCalls: users.filter((u) => u.paused).length,
+    withSync: users.filter((u) => u.sync && u.sync.data).length,
+    withOpenTasks: openTasks.filter((n) => n > 0).length,
+    openTasksTotal: openTasks.reduce((a, b) => a + b, 0),
+    callsFailedRecent: logs.filter((e) => e.outcome === 'failed').length,
   };
 }
 
