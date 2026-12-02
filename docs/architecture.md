@@ -201,6 +201,9 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | server/bcourses.js | Reads the owner's courses and upcoming assignments from bCourses and counts the work due in 14 days (ADR 0056) | New |
 | server/test/bcourses.test.js | Tests: course list, workload numbers, no token | New |
 | frontend/test/bcourses-import.test.js | Tests: founders get real courses, others the demo | New |
+| frontend/concentr8-sync.js | Optional sync of the student's data between devices (last write wins); off until switched on in Settings (ADR 0057) | New |
+| frontend/test/sync.test.js | Tests: off by default, no picture uploaded, Settings switch with DE/FR/ES texts | New |
+| server/test/sync.test.js | Tests: save, load and delete of the sync copy | New |
 | server/test/ical-refresh.test.js | Tests: an old calendar copy is served at once and refreshed in the background | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |

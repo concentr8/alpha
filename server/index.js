@@ -1004,7 +1004,7 @@ function send(res, status, body, type = 'application/json') {
     'Content-Type': type,
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   });
   res.end(type === 'application/json' ? JSON.stringify(body) : body);
 }
@@ -1489,6 +1489,21 @@ async function route(req, res) {
     if (p === '/api/bcourses/courses' && m === 'GET') {
       if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can use bCourses for now.');
       return send(res, 200, { courses: await bcourses.courses() });
+    }
+    if (p === '/api/sync' && m === 'GET') {
+      return send(res, 200, u.sync ? { data: u.sync.data, updatedAt: u.sync.updatedAt } : { data: null, updatedAt: null });
+    }
+    if (p === '/api/sync' && m === 'PUT') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      if (!body.data || typeof body.data !== 'object' || Array.isArray(body.data)) throw httpError(400, 'data must be an object.');
+      u.sync = { data: body.data, updatedAt: new Date().toISOString() };
+      save();
+      return send(res, 200, { ok: true, updatedAt: u.sync.updatedAt });
+    }
+    if (p === '/api/sync' && m === 'DELETE') {
+      delete u.sync;
+      save();
+      return send(res, 200, { ok: true });
     }
     if (p === '/api/me' && m === 'GET') {
       return send(res, 200, { id: u.id, isAdmin: isAdmin(u), email: u.email || null, name: u.googleName || null, phoneNumber: phoneOf(u), callTime: u.callTime, callSlots: publicSlots(u), timezone: u.timezone, paused: u.paused });
