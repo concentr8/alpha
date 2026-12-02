@@ -6,6 +6,7 @@
 // Run:  node index.js        (env vars: see README.md in this folder)
 
 'use strict';
+const { clean: cleanSession, live: liveSession } = require('./session.js');
 
 const http = require('node:http');
 const fs = require('node:fs');
@@ -1629,6 +1630,17 @@ async function route(req, res) {
       try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
       return send(res, 200, await claudeRelevance(body));
     }
+    if (p === '/api/session' && m === 'GET') return send(res, 200, { session: liveSession(u.focusSession, Date.now()) });
+    if (p === '/api/session' && m === 'PUT') {
+      let body;
+      try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
+      const session = cleanSession(body, Date.now());
+      if (!session) throw httpError(400, 'The session needs an id, 1 to 240 minutes and a start time close to now.');
+      u.focusSession = session;
+      save();
+      return send(res, 200, { session });
+    }
+    if (p === '/api/session' && m === 'DELETE') { u.focusSession = null; save(); return send(res, 200, { session: null }); }
     if (p === '/api/link-code' && m === 'POST') {
       return send(res, 200, { code: newLinkCode(u.id), expiresInMinutes: LINK_CODE_MS / 60_000 });
     }

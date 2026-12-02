@@ -62,7 +62,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | ios/Concentr8/HomeView.swift | Home screen: choose apps to block, start and stop a focus session, link with a code, real next tasks (AI generated) | New |
 | ios/Concentr8/TaskStore.swift | Links the phone with a code (ADR 0064), keeps its token in the Keychain, loads tasks from /api/tasks | New, not compiled locally |
 | server/test/link-code.test.js | Tests: iPhone link code is one-use, expires, gives a phone token | New |
-| ios/Concentr8/SessionController.swift | Screen Time permission, chosen apps, starts and stops the DeviceActivity schedule | New, needs a real iPhone to try |
+| ios/Concentr8/SessionController.swift | Screen Time permission, chosen apps, starts and stops the DeviceActivity schedule, follows the shared session | New, needs a real iPhone to try |
 | ios/Concentr8/SampleTasks.swift | Sample data for the next-tasks list until the server contract is known | New |
 | ios/Concentr8/Info.plist | App settings (name, version, launch screen) | New |
 | ios/Concentr8/Concentr8.entitlements | Family Controls and App Group for the app | New, signing by a human |
@@ -98,6 +98,14 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | server/course-directory.js | Shared course directory per term: website, assignments, Claude web lookup, next-term website guess, daily refresh (ADR 0063) | New |
 | server/test/course-directory.test.js, course-directory-api.test.js | Tests: directory logic and routes | New |
 | frontend/concentr8-courses.js | Registers the student's courses in the directory and pulls its assignments into the To Do list | New |
+| ios/Concentr8/SessionSync.swift | Phone side of the shared focus session: reads, starts and ends it on the server | New |
+| ios/Concentr8Tests/SessionSyncTests.swift | Tests: reading the shared session from the server's answer | New |
+| frontend/concentr8-session.js | Shares the running focus session with the student's other devices through the server | New |
+| frontend/test/session-sync.test.js | Tests: when the web app sends, follows or ends the shared session | New |
+| server/session.js | The one live focus session per student: clean input, time-out | New |
+| server/test/session.test.js | Tests: session rules and the /api/session routes | New |
+| docs/plans/shared-focus-session.md | Plan: one focus session on phone, web and desktop | New |
+| docs/decisions/0065-shared-focus-session.md | Why the session lives on the server and apps poll it | New |
 | frontend/test/courses-sync.test.js | Tests: course codes, terms, new tasks only once | New |
 | scripts/count-strings.js | Counts the English texts in the app (step 0 of docs/plans/languages.md); reads only, changes nothing | New |
 | frontend/concentr8-server.js | Connects the web app to the server: AI chat (one answer per chat, Quick Start planning), Google sign-in and phone call setup (ADR 0022, 0032, 0036) | New |
