@@ -161,3 +161,8 @@ TODO: read the real amounts (Azure months after October, Joker invoice PDF, Cart
 Finished sessions are sent (length, tools, start hour, helpful; no task names) and the Toolbox shows "Your flow": for example
 1 minute of breathing, then 25 minutes timer with a study room. "Start now" runs it, "Schedule" starts it at a chosen time while
 Concentr8 is open. Admin shows counts. ADR 0058. Left: Claude wording, phone-call start, improvement graphs once there is data.
+
+## Item 28: Room portraits fixed, moving study clips
+Found on screen (Jonas's screenshot): the portraits were cut to forehead and hair because the image had no fixed height. They are now centered
+in the tile, face high. In rooms each person also plays a short looping study clip from Pexels (free licence, matched to the name);
+the portrait becomes a small round badge. If a clip cannot load, the portrait stays. Pexels is named in the privacy policy.

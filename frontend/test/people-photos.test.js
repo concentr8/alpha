@@ -19,3 +19,10 @@ test('the photo is shown in the list and in the room', () => {
 test('a missing photo falls back to the letter', () => {
   assert.match(html, /onerror="this\.remove\(\)"/);
 });
+
+test('room tiles center the portrait and play a matching study clip, falling back to the portrait', () => {
+  assert.match(html, /\.room-person \.camera-frame \.person-photo\{position:absolute;top:0;left:50%;transform:translateX\(-50%\)/);
+  assert.match(html, /const clips=\{alex:/);
+  assert.match(html, /onerror="this\.remove\(\)"/);
+  assert.match(html, /Pexels \(videos\.pexels\.com\)/);
+});
