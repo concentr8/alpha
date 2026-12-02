@@ -44,12 +44,29 @@
   const flowTools = () => [...new Set(flow.steps.flatMap((s) => [s.tool, ...(s.with || [])]))];
 
   const card = () => '<section class="detail-section" id="flow-card" aria-label="Your flow"></section>';
+  // A picture of the flow: one block per step, as wide as its minutes (never thinner than a readable minimum),
+  // with the tool icon, the name and the minutes. Tools that run along with the timer sit under it as small chips.
+  function toolBadge(id) {
+    const P = window.Product;
+    const tool = P && P.tool ? P.tool(id) : null;
+    if (!tool) return esc(id);
+    return `<span class="flow-icon">${P.icon(P.paths[tool.icon] || '', 18)}</span>${esc(tool.name)}`;
+  }
+  function timeline() {
+    const total = flow.steps.reduce((n, s) => n + s.minutes, 0) || 1;
+    const blocks = flow.steps.map((s, i) => {
+      const grow = Math.max(12, Math.round((s.minutes / total) * 100));
+      const extras = (s.with || []).map((w) => `<span class="flow-chip">${toolBadge(w)}</span>`).join('');
+      return `<li class="flow-step${s.tool === 'timer' ? ' flow-step--focus' : ''}" style="flex:${grow} 1 0"><span class="flow-name">${toolBadge(s.tool === 'timer' ? 'timer' : s.tool)}</span><strong>${s.minutes} min</strong>${extras}</li>${i < flow.steps.length - 1 ? '<li class="flow-arrow" aria-hidden="true">→</li>' : ''}`;
+    }).join('');
+    return `<ol class="flow-line" aria-label="${esc(flow.steps.map(STEP_TEXT).join(', then '))}">${blocks}</ol>`;
+  }
   async function fill() {
     const box = document.getElementById('flow-card');
     if (!box) return;
     flow = link() ? await call('/api/flow').catch(() => null) : null;
     if (!flow) { box.innerHTML = ''; return; }
-    box.innerHTML = `<h2>Your flow</h2><p class="detail-note">${esc(flow.reason)}</p><p>${flow.steps.map((s) => esc(STEP_TEXT(s))).join(' → ')}</p>`
+    box.innerHTML = `<h2>Your flow</h2><p class="detail-note">${esc(flow.reason)}</p>${timeline()}`
       + `<div class="dialog-actions"><label>Start at <input type="time" id="flow-time" aria-label="Start time" value="${flow.bestHour === null ? '' : `${String(flow.bestHour).padStart(2, '0')}:00`}"></label><button class="wire-button" type="button" data-flow-schedule>Schedule</button><button class="wire-button solid" type="button" data-flow-start>Start now</button></div>`
       + `<p class="detail-note" id="flow-status" role="status" aria-live="polite">${read(DUE) ? 'A start is scheduled. Keep Concentr8 open.' : ''}</p>`;
   }
