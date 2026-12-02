@@ -256,7 +256,7 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .cal-head{height:76px;position:sticky;top:0;background:var(--surface);z-index:4;border-bottom:1px solid var(--line);}
 .cal-date{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:16px;border-left:1px solid var(--line);}
 .cal-date strong{font-size:24px;font-weight:400;}
-.cal-date.is-today{background:var(--surface-muted);}
+.cal-date.is-today{background:var(--ink);color:var(--surface);}
 .cal-allday{position:sticky;top:76px;background:var(--surface);z-index:4;min-height:44px;border-bottom:1px solid var(--line);}
 .cal-allday>div{padding:5px;border-left:1px solid var(--line);min-width:0;}
 .cal-allday>div:first-child{border:0;font-size:16px;display:flex;align-items:center;justify-content:center;}
@@ -358,7 +358,7 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .cal-head,.cal-allday,.cal-body{grid-template-columns:54px repeat(var(--cal-days,7),minmax(0,1fr))}
 .cal-head{background:var(--surface);border-color:var(--line)}
 .cal-date{border-color:var(--line)}
-.cal-date.is-today{background:var(--surface-muted)}
+.cal-date.is-today{background:var(--ink);color:var(--surface)}
 .cal-hours span{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
 .cal-day-body{border-color:var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,var(--surface-muted) 35px,var(--surface-muted) 36px,transparent 36px,transparent 71px,var(--surface-muted) 71px,var(--surface-muted) 72px)}
 .cal-event{border-radius:5px;background:var(--surface-muted);border:1px solid var(--line);border-left:1px solid var(--control);padding:6px;font-size:14px;line-height:1.3;cursor:grab}
@@ -1221,7 +1221,7 @@ dialog::backdrop, .wire-dialog::backdrop { background: var(--backdrop); }
 .cal-event.deadline:hover { background: var(--ink-2); }
 .cal-event.external, .cal-deadline-day.external { background: var(--surface); color: var(--ink); border: 1px dashed var(--progress); }
 .cal-event.external:hover { background: var(--surface-muted); }
-.cal-date.is-today { background: var(--selected); }
+.cal-date.is-today { background: var(--ink); color: var(--surface); }
 .cal-event-title { font-weight: 500; }
 .cal-event-time { font-size: 12px; }
 
@@ -2481,6 +2481,9 @@ dialog.c8-screen::backdrop { background: var(--bg); }
     else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
       event.preventDefault();anchor=dayAdd(anchor,event.key==='ArrowLeft'?-1:1);miniMonth=anchor;redraw();emitRange();
     }
+    // Why clicks: the buttons already hold the logic for the views and the steps, so a letter just presses them.
+    else if(['d','w','m'].includes(key)){const button=root.querySelector(`[data-cal-view="${{d:'day',w:'week',m:'month'}[key]}"]`);if(button){event.preventDefault();button.click();}}
+    else if(key==='j'||key==='k'){const button=root.querySelector(`[data-cal-step="${key==='j'?-1:1}"]`);if(button){event.preventDefault();button.click();}}
   });
   function rootlessEvents() {
     document.addEventListener('change',event=>{
