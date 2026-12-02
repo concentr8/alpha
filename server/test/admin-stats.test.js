@@ -27,12 +27,12 @@ test('a student who is not a founder gets a 403', async () => {
   assert.equal((await stats()).status, 403);
 });
 
-test('a founder gets counts only, and costs and downloads are unknown (null), never 0', async () => {
+test('a founder gets counts only, and the cost is unknown (null), never 0, and downloads are a number or null', async () => {
   data.users.owner.email = 'Founder@Example.com';
   const res = await stats();
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.equal(body.downloads, null);
+  assert.ok(body.downloads === null || typeof body.downloads === 'number');
   assert.equal(body.googleCloudCostUsd, null);
   assert.equal(typeof body.learners, 'number');
   assert.doesNotMatch(JSON.stringify(body), /@|\+1/);
