@@ -692,6 +692,9 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .focus-clock{display:flex;flex-direction:column;align-items:center;padding-top:22px}.focus-clock h2{margin-bottom:28px}
 /* Full screen focus (CON-70): only the clock, the task and the controls stay. Esc leaves it. */
 html:fullscreen .sidebar,html:fullscreen #ai-toggle,html:fullscreen #resume-focus{display:none}
+/* Why: hiding the sidebar must also remove its grid column, or the page is squeezed into the old sidebar width (found on screen). */
+html:fullscreen .app,html:fullscreen .app.inner-page,html:fullscreen .app.sidebar-collapsed,html:fullscreen .app.inner-page.sidebar-collapsed{grid-template-columns:minmax(0,1fr);min-width:0}
+html:fullscreen .agent{display:none}
 html:fullscreen .focus-layout .timer-dial{width:min(70dvh,70vw);height:min(70dvh,70vw)}
 html:fullscreen .focus-layout .timer-value{font-size:clamp(48px,12dvh,120px)}
 .timer-dial{width:300px;height:300px;position:relative;display:grid;place-items:center}.timer-dial>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}

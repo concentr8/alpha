@@ -15,3 +15,7 @@ test('in full screen the sidebar is hidden and the clock is larger', () => {
   assert.match(html, /html:fullscreen \.sidebar,html:fullscreen #ai-toggle,html:fullscreen #resume-focus\{display:none\}/);
   assert.match(html, /html:fullscreen \.focus-layout \.timer-dial\{width:min\(70dvh,70vw\)/);
 });
+
+test('full screen also removes the sidebar column so the page is not squeezed', () => {
+  assert.match(html, /html:fullscreen \.app,html:fullscreen \.app\.inner-page,html:fullscreen \.app\.sidebar-collapsed,html:fullscreen \.app\.inner-page\.sidebar-collapsed\{grid-template-columns:minmax\(0,1fr\);min-width:0\}/);
+});
