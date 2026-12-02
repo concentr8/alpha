@@ -54,3 +54,7 @@ it hides itself after six seconds. With "reduce motion" the line stands still. T
 30 black-and-white line sketches of a bear whose eyes are an eight lying on its side (20 of them) plus a few variants, in
 `docs/design/bear-sketches/index.html`, and a prompt for an image tool. Jonas picks numbers; the chosen one then goes into the
 loading screen, sidebar, icons and download page (later items).
+
+## Item 6: Toolbox without favorites
+The "Favorites" button and the star on every tool card are gone, so Suggested tools shows only the tools. The stored list
+`tools.favorites` stays in saved data (old saves must still load) but nothing reads it.

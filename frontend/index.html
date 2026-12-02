@@ -629,7 +629,7 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .task-composer:focus-within{outline:2px solid var(--focus);outline-offset:2px}.toolbox-task{max-width:870px;margin-bottom:38px}.toolbox-task h2{margin-bottom:22px}
 .tool-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.tool-card{min-width:0;border:1px solid var(--control);border-radius:var(--radius-control);padding:20px;display:flex;flex-direction:column;min-height:176px}
 .tool-card.selected{border-color:var(--muted);background:var(--surface-sunken)}.tool-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.tool-card-top>.favorite{width:30px;height:30px}
-.favorite[aria-pressed=true] svg{fill:var(--ink)}.tool-card-name{font-size:var(--text-lg);text-align:left;background:none;border:0;padding:0;line-height:1.35;min-height:52px}
+.tool-card-name{font-size:var(--text-lg);text-align:left;background:none;border:0;padding:0;line-height:1.35;min-height:52px}
 .tool-card-name:hover{text-decoration:underline;text-underline-offset:5px}.tool-card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:var(--space-4);gap:10px;font-size:var(--text-md);color:var(--muted)}.tool-select{display:flex;padding:var(--space-1);cursor:pointer}
 .toolbox-actions{display:flex;justify-content:flex-end;gap:14px;margin-top:30px;padding-right:64px}.wire-button[aria-pressed=true]{border-color:var(--ink);background:var(--surface-muted)}
 .tool-detail{max-width:760px;margin:var(--space-7) auto}.tool-detail-center{max-width:600px;min-height:450px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
@@ -1254,7 +1254,6 @@ dialog::backdrop, .wire-dialog::backdrop { background: var(--backdrop); }
 .product-heading h1, .detail-heading h1, .page-heading h1, .data-period h2 { min-width: 0; overflow-wrap: anywhere; }
 .heading-actions, .detail-heading .detail-actions { flex-wrap: wrap; row-gap: var(--space-2); }
 .tool-select { min-width: 44px; min-height: 44px; margin-block: -6px; align-items: center; justify-content: center; }
-.tool-card-top > .favorite { width: 44px; height: 44px; margin-block: -6px; }
 .task input:checked {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-8' stroke='%23fffdf8' stroke-width='2' fill='none'/%3E%3C/svg%3E");
 }
@@ -2059,7 +2058,7 @@ dialog.c8-screen::backdrop { background: var(--bg); }
   <script data-source="product-pages.js">
 (() => {
   const P=Product,S=P.S;
-  let favoriteOnly=false,selectedCourse='',practice=null;
+  let selectedCourse='',practice=null;
   const heading=(title,actions='')=>'<div class="product-heading"><h1>'+title+'</h1>'+actions+'</div>';
   const subheading=(title,page)=>'<div class="product-heading"><button class="text-back" type="button" data-product-back="'+page+'">'+P.icon(P.paths.back)+'Back</button><h1>'+P.esc(title)+'</h1></div>';
   const toolIcon=t=>P.icon(P.paths[t.icon]);
@@ -2068,7 +2067,7 @@ dialog.c8-screen::backdrop { background: var(--bg); }
     if(path==='meditation-saved')return ToolPages.render(path);
     if(path&&P.tools.some(t=>t.id===path))return toolPage(path);
     const text=P.context(),selected=P.chosen(),recommended=P.recommend();
-    return heading('Toolbox')+'<div class="toolbox-task"><h2>'+(text?P.esc(text):'What are your tasks?')+'</h2><form id="toolbox-task-form" class="task-composer"><input aria-label="Enter a task" placeholder="'+(text?'Change task':'Enter a task')+'" maxlength="2000"><button class="icon-button" type="button" data-product-voice aria-label="Voice input">'+P.icon(P.paths.mic)+'</button><button class="icon-button" type="submit" aria-label="Use task">'+P.icon(P.paths.arrow)+'</button></form></div><div class="section-toolbar"><h2>'+(text?'Suggested tools':'Tools')+'</h2><button class="wire-button" type="button" data-favorites-filter aria-pressed="'+favoriteOnly+'">'+P.icon(P.paths.star,20)+'Favorites</button></div><div class="tool-cards">'+P.tools.filter(t=>t.id!=='checklist'&&(!favoriteOnly||S.state.tools.favorites.includes(t.id))).map(t=>'<article class="tool-card '+(selected.includes(t.id)?'selected':'')+'"><div class="tool-card-top">'+toolIcon(t)+'<button type="button" class="icon-button favorite" data-favorite="'+t.id+'" aria-label="Favorite '+t.name+'" aria-pressed="'+S.state.tools.favorites.includes(t.id)+'">'+P.icon(P.paths.star,20)+'</button></div><button type="button" class="tool-card-name" data-tool-open="'+t.id+'">'+t.name+'</button><div class="tool-card-bottom"><span>'+(text&&recommended.includes(t.id)?'Suggested':'')+'</span><label class="tool-select"><input type="checkbox" data-tool-select="'+t.id+'" aria-label="Select '+t.name+'" '+(selected.includes(t.id)?'checked':'')+'></label></div></article>').join('')+'</div>'+(favoriteOnly&&!P.tools.some(t=>t.id!=='checklist'&&S.state.tools.favorites.includes(t.id))?'<p class="empty-message">No favorites yet.</p>':'')+'<div class="toolbox-actions"><button class="wire-button" type="button" data-tools-workflow>Create workflow</button><button class="wire-button solid" type="button" data-tools-start>Start focus</button></div>';
+    return heading('Toolbox')+'<div class="toolbox-task"><h2>'+(text?P.esc(text):'What are your tasks?')+'</h2><form id="toolbox-task-form" class="task-composer"><input aria-label="Enter a task" placeholder="'+(text?'Change task':'Enter a task')+'" maxlength="2000"><button class="icon-button" type="button" data-product-voice aria-label="Voice input">'+P.icon(P.paths.mic)+'</button><button class="icon-button" type="submit" aria-label="Use task">'+P.icon(P.paths.arrow)+'</button></form></div><div class="section-toolbar"><h2>'+(text?'Suggested tools':'Tools')+'</h2></div><div class="tool-cards">'+P.tools.filter(t=>t.id!=='checklist').map(t=>'<article class="tool-card '+(selected.includes(t.id)?'selected':'')+'"><div class="tool-card-top">'+toolIcon(t)+'</div><button type="button" class="tool-card-name" data-tool-open="'+t.id+'">'+t.name+'</button><div class="tool-card-bottom"><span>'+(text&&recommended.includes(t.id)?'Suggested':'')+'</span><label class="tool-select"><input type="checkbox" data-tool-select="'+t.id+'" aria-label="Select '+t.name+'" '+(selected.includes(t.id)?'checked':'')+'></label></div></article>').join('')+'</div>'+'<div class="toolbox-actions"><button class="wire-button" type="button" data-tools-workflow>Create workflow</button><button class="wire-button solid" type="button" data-tools-start>Start focus</button></div>';
   }
   function toolPage(id) {
     if(id!=='breathing')return ToolPages.render(id);
@@ -2108,8 +2107,6 @@ dialog.c8-screen::backdrop { background: var(--bg); }
     if(b.hasAttribute('data-product-back'))P.go(b.dataset.productBack);
     if(b.hasAttribute('data-tool-open'))P.go('Toolbox',b.dataset.toolOpen);
     if(b.hasAttribute('data-product-voice')){setAgent(true);document.querySelector('#agent [data-voice]')?.click();}
-    if(b.hasAttribute('data-favorites-filter')){favoriteOnly=!favoriteOnly;window.dispatchEvent(new CustomEvent('articul8:rerender'));}
-    if(b.hasAttribute('data-favorite'))S.change(s=>{const id=b.dataset.favorite,a=s.tools.favorites;s.tools.favorites=a.includes(id)?a.filter(x=>x!==id):[...a,id];},'tools');
     if(b.hasAttribute('data-tools-start'))FocusUI.setup({taskId:P.currentTask()?.id,selected:P.chosen(),origin:'Toolbox'});
     if(b.hasAttribute('data-tools-workflow'))WorkflowUI.create(null,P.chosen());
     if(b.hasAttribute('data-single-start'))FocusUI.setup({selected:[b.dataset.singleStart],origin:'Toolbox'});
@@ -3355,7 +3352,7 @@ function setAgent(open, focusInput=true) {
     if(currentPage==='Home'||currentPage==='Calendar')return;
     const top=content.scrollTop,viewport=content.querySelector('.canvas-viewport'),position=viewport?{left:viewport.scrollLeft,top:viewport.scrollTop}:null;
     const focused=document.activeElement;
-    const identity=focused&&content.contains(focused)?['data-focus-step','data-tool-step','data-tool-select','data-course-task-check','data-favorite','data-helpful','data-list-check','data-list-title','data-meditation-progress','data-meditation-toggle','data-meditation-seek','data-meditation-mute'].find(a=>focused.hasAttribute(a)):null;
+    const identity=focused&&content.contains(focused)?['data-focus-step','data-tool-step','data-tool-select','data-course-task-check','data-helpful','data-list-check','data-list-title','data-meditation-progress','data-meditation-toggle','data-meditation-seek','data-meditation-mute'].find(a=>focused.hasAttribute(a)):null;
     const value=identity?focused.getAttribute(identity):null;
     content.innerHTML=renders[currentPage]();content.scrollTop=top;ToolPages.mountWheels();ToolPages.mountChecklist();BodyRooms.mount();
     if(position){const canvas=content.querySelector('.canvas-viewport');if(canvas){canvas.scrollLeft=position.left;canvas.scrollTop=position.top;}}
