@@ -1452,6 +1452,8 @@ dialog.c8-screen::backdrop { background: var(--bg); }
 @keyframes boot-run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 @keyframes boot-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.boot-bar:after{animation:none;width:100%}}
+/* Shortcut keys in the list (?) stand out from their description. */
+.profile-detail kbd{font-weight:700;margin-right:var(--space-2)}
 /* Phone call slots: checkbox and name on the left, time on the right, same width, also on narrow screens. */
 .product-form [data-call-slot]{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-3)}
 .product-form [data-call-slot] label{display:flex;flex-direction:row;align-items:center;gap:var(--space-2);flex:1;min-width:0}
