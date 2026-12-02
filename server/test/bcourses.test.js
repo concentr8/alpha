@@ -13,7 +13,8 @@ const fetchImpl = async (url) => {
 
 test('lists courses with the next assignment and the work due in 14 days', async () => {
   const [course] = await createBcourses({ env: { CANVAS_TOKEN: 't' }, fetchImpl, now: () => now }).courses();
-  assert.deepEqual({ ...course, due: undefined }, { id: 'bc7', name: 'COMPSCI 188', assignment: 'Project 4', due: undefined, dueSoon: 1, points: 10 });
+  assert.deepEqual({ ...course, due: undefined, assignments: undefined }, { id: 'bc7', name: 'COMPSCI 188', assignment: 'Project 4', due: undefined, assignments: undefined, dueSoon: 1, points: 10 });
+  assert.deepEqual(course.assignments.map(a => a.title), ['Project 4', 'Final']);
 });
 
 test('without a token the server says bCourses is not set up', async () => {

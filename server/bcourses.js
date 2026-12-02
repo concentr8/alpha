@@ -23,6 +23,8 @@ function createBcourses({ env, fetchImpl = fetch, now = Date.now }) {
     return {
       id: `bc${course.id}`, name: String(course.course_code || course.name || 'Course').slice(0, 80),
       assignment: next ? String(next.name).slice(0, 200) : '', due: next ? next.due_at : null,
+      // Why all upcoming ones: students saw only the next assignment and thought the rest was missing.
+      assignments: assignments.filter(a => a.due_at).slice(0, 12).map(a => ({ title: String(a.name).slice(0, 200), dueAt: a.due_at })),
       dueSoon: soon.length, points: soon.reduce((sum, a) => sum + (Number(a.points_possible) || 0), 0),
     };
   }
