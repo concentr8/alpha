@@ -10,7 +10,7 @@ const SCOPE = 'openid email profile'; // profile gives the name only (ADR 0034);
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const FIVE_MINUTES = 300000;
 const POLL = /^[a-f0-9]{32,64}$/; // random, made once by the app for one sign-in attempt
-const RETURN_ORIGIN = 'https://concentr8.github.io'; // the web app; the only site Google sends a student back to (ADR 0040)
+const RETURN_ORIGINS = ['https://concentr8.me', 'https://concentr8.github.io']; // the web app (own address and the old GitHub one); the only sites Google sends a student back to (ADR 0040)
 const error = (status, message) => Object.assign(new Error(message), { status });
 const random = () => crypto.randomBytes(32).toString('base64url');
 
@@ -32,7 +32,7 @@ function returnAddress(value) {
   try {
     const url = new URL(value);
     const local = url.protocol === 'http:' && url.hostname === 'localhost'; // the web app on a developer's machine
-    if ((url.origin !== RETURN_ORIGIN && !local) || url.username || url.password) return null;
+    if ((!RETURN_ORIGINS.includes(url.origin) && !local) || url.username || url.password) return null;
     return url.origin + url.pathname;
   } catch (_) { return null; }
 }
