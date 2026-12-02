@@ -35,3 +35,9 @@ test('a missing course code is a clear 400', async () => {
 test('without a token nobody can read the directory', async () => {
   assert.equal((await fetch(`${base}/api/courses/directory?code=cs188`)).status, 401);
 });
+
+test('a student created before the directory existed can add a course', async () => {
+  const { data } = require('../index.js');
+  delete data.users.owner.courses;
+  assert.equal((await call('POST', '/api/courses/directory', { code: 'CS 61A', term: 'Fall 2026' })).status, 200);
+});
