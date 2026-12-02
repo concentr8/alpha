@@ -2074,7 +2074,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
   // AI-GENERATED: no wireframe from Jack for plans and billing; built from .profile-detail and .preview-note.
   // TODO: the plan names and what differs between plans are placeholders; payment is not connected, so nothing can be bought yet.
   const PLANS=[['Free','$0','Report history, bCourses sync, video rooms and team overview.'],['Plus','$9.99 per month','Everything in Free.'],['Pro','$47.99 per month','Everything in Plus.']];
-  function pricingHtml(){return '<div class="profile-detail"><h2>Plans</h2>'+PLANS.map(p=>'<p><strong>'+p[0]+'</strong>, '+p[1]+'. '+p[2]+'</p>').join('')+'<h2>Billing</h2><p>You are on the Free plan. Paying and invoices are not connected yet.</p><p class="preview-note">AI generated: plans and billing are a placeholder.</p></div>';}
+  function pricingHtml(){return '<div class="profile-detail"><h2>Plans</h2>'+PLANS.map(p=>'<p><strong>'+p[0]+'</strong>, '+p[1]+'. '+p[2]+'</p>').join('')+'<h2>Billing</h2><p>You are on the Free plan. Paying and invoices are not connected yet.</p></div>';}
   // Why a mirror in localStorage: the page paints before the saved state is read, so the theme is also kept where the head can see it.
   function applyTheme(theme){const value=theme==='night'||theme==='contrast'?theme:'';if(value)document.documentElement.dataset.theme=value;else delete document.documentElement.dataset.theme;try{if(value)localStorage.setItem('concentr8-theme',value);else localStorage.removeItem('concentr8-theme');}catch(_){}}
   document.addEventListener('DOMContentLoaded',()=>applyTheme(S.state.settings.theme));

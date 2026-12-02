@@ -91,7 +91,6 @@
   "Plans": "Planes",
   "Billing": "Facturación",
   "You are on the Free plan. Paying and invoices are not connected yet.": "Usas el plan Free. El pago y las facturas aún no están conectados.",
-  "AI generated: plans and billing are a placeholder.": "Generado por IA: planes y facturación son un marcador de posición.",
   "Report history, bCourses sync, video rooms and team overview.": "Historial de informes, sincronización con bCourses, salas de vídeo y vista de equipo.",
   "Everything in Free.": "Todo lo de Free.",
   "Everything in Plus.": "Todo lo de Plus.",

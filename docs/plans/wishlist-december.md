@@ -92,3 +92,7 @@ privacy policy (Item 14). TODO: private room names per group once teams exist.
 ## Item 13: Shortcuts and help list
 `[` folds or opens the sidebar and `?` opens a list of every shortcut (calendar D W M J K, report D W Q S Y, Esc). They
 never fire in text fields, with Ctrl/Cmd/Alt, or while a dialog is open. This finishes the help list left over from CON-79.
+
+## Item 14: No visible "AI generated" notes
+The only visible "AI generated" text (plans and billing) is removed. AI-generated parts keep the `AI-GENERATED:` comment in
+the code (ADR 0054). `.preview-note` stays for real information.
