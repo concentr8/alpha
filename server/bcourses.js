@@ -27,11 +27,17 @@ function createBcourses({ env, fetchImpl = fetch, now = Date.now }) {
     };
   }
 
+  // Why not enrollment_state=active: Canvas hides courses of a coming term (e.g. Spring 2027) until it starts, so students missed them.
+  function isOver(course) {
+    const end = course.end_at || (course.term && course.term.end_at);
+    return Boolean(end) && Date.parse(end) < now();
+  }
+
   async function courses() {
     if (!env.CANVAS_TOKEN) throw Object.assign(new Error('bCourses is not set up on the server.'), { status: 503 });
     if (cache && cache.expires > now()) return cache.list;
-    const list = await get('/courses?enrollment_state=active&per_page=50');
-    const result = await Promise.all(list.filter(c => c && c.id).map(async c =>
+    const list = await get('/courses?include[]=term&state[]=available&state[]=unpublished&per_page=100');
+    const result = await Promise.all(list.filter(c => c && c.id && !isOver(c)).map(async c =>
       analyse(c, await get(`/courses/${c.id}/assignments?bucket=upcoming&order_by=due_at&per_page=50`).catch(() => []))));
     cache = { list: result, expires: now() + CACHE_MS };
     return result;
