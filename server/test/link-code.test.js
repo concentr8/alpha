@@ -23,8 +23,8 @@ test('a code needs a signed-in student', async () => {
 
 test('the code gives the phone a token for the same account, and works once', async () => {
   const { code } = await (await post('/api/link-code', {}, 'owner-key')).json();
-  assert.match(code, /^[A-Z2-9]{8}$/);
-  const redeemed = await post('/api/link-code/redeem', { code: code.toLowerCase() });
+  assert.match(code, /^\d{4}$/);
+  const redeemed = await post('/api/link-code/redeem', { code: code });
   assert.equal(redeemed.status, 200);
   const { token } = await redeemed.json();
   assert.equal((await fetch(`${base}/api/tasks`, { headers: { Authorization: `Bearer ${token}` } })).status, 200);
@@ -32,5 +32,5 @@ test('the code gives the phone a token for the same account, and works once', as
 });
 
 test('a wrong code is refused', async () => {
-  assert.equal((await post('/api/link-code/redeem', { code: 'ZZZZZZZZ' })).status, 400);
+  assert.equal((await post('/api/link-code/redeem', { code: 'abcd' })).status, 400);
 });

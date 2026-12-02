@@ -3,7 +3,7 @@
 // Calls: SessionController (also asks the server for the shared session), TaskStore, Tokens (colours and corners), FamilyActivityPicker.
 //
 // AI-GENERATED: there is no wireframe from Jack for the phone yet. This screen is built only from
-// the tokens in docs/design.md so Jack can redraw it. It shows the "AI generated" label.
+// the tokens in docs/design.md so Jack can redraw it. Students see no "AI generated" note (ADR 0054).
 
 import FamilyControls
 import SwiftUI
@@ -18,9 +18,6 @@ struct HomeView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("AI generated")
-                        .font(.caption2)
-                        .foregroundStyle(Tokens.muted.color)
                     Text("Concentr8")
                         .font(.largeTitle.bold())
                         .foregroundStyle(Tokens.ink.color)
@@ -56,6 +53,9 @@ struct HomeView: View {
                 if running { session.stop() } else { session.start() }
             }
             .buttonStyle(MainButtonStyle())
+            Text(store.isLinked ? "Shared with your other devices" : "Link this phone to share sessions with the web app")
+                .font(.footnote)
+                .foregroundStyle(Tokens.muted.color)
             if let message = session.message {
                 Text(message)
                     .font(.footnote)
@@ -118,7 +118,7 @@ struct HomeView: View {
                 .font(.subheadline)
                 .foregroundStyle(Tokens.muted.color)
             TextField("Code", text: $code)
-                .textInputAutocapitalization(.characters)
+                .keyboardType(.numberPad)
                 .autocorrectionDisabled()
                 .padding(12)
                 .overlay(
@@ -129,7 +129,7 @@ struct HomeView: View {
                 Task { await store.link(code: code) }
             }
             .buttonStyle(MainButtonStyle())
-            .disabled(code.count < 8)
+            .disabled(code.count < 4)
         }
     }
 

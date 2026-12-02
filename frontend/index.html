@@ -1512,11 +1512,11 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
   <script src="i18n/de.js"></script>
   <script src="i18n/fr.js"></script>
   <script src="i18n/es.js"></script>
-  <script src="concentr8-demo.js?v=20261212"></script>
-  <script src="concentr8-server.js?v=20261212"></script>
-<script src="concentr8-blocker.js?v=20261212"></script>
-  <script src="chat-history.js?v=20261212"></script>
-  <script src="chat-scroll.js?v=20261212"></script>
+  <script src="concentr8-demo.js?v=20261213"></script>
+  <script src="concentr8-server.js?v=20261213"></script>
+<script src="concentr8-blocker.js?v=20261213"></script>
+  <script src="chat-history.js?v=20261213"></script>
+  <script src="chat-scroll.js?v=20261213"></script>
   <script data-source="app-state.js">
 /* One local record shared by Home and the agent on every page. */
 (() => {
@@ -2192,7 +2192,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-product-back'))P.go(b.dataset.productBack);
-    if(b.hasAttribute('data-iphone-link')){const link=window.Concentr8.connection(),d=P.open('Link iPhone app','<p class="detail-note">Open the Concentr8 app on your iPhone, tap "Link with code" and type this code. It works once, for 10 minutes.</p><p class="link-code" role="status" aria-live="polite">…</p>');fetch(link.url+'/api/link-code',{method:'POST',headers:{Authorization:'Bearer '+link.token}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{d.querySelector('.link-code').textContent=j.code.slice(0,4)+' '+j.code.slice(4);}).catch(()=>{d.querySelector('.link-code').textContent='The code could not be made. Try again in a moment.';});}
+    if(b.hasAttribute('data-iphone-link')){const link=window.Concentr8.connection(),d=P.open('Link iPhone app','<p class="detail-note">Open the Concentr8 app on your iPhone, tap "Link with code" and type this code. It works once, for 10 minutes.</p><p class="link-code" role="status" aria-live="polite">…</p>');fetch(link.url+'/api/link-code',{method:'POST',headers:{Authorization:'Bearer '+link.token}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{d.querySelector('.link-code').textContent=j.code;}).catch(()=>{d.querySelector('.link-code').textContent='The code could not be made. Try again in a moment.';});}
     if(b.hasAttribute('data-tool-open'))P.go('Toolbox',b.dataset.toolOpen);
     if(b.hasAttribute('data-product-voice')){setAgent(true);document.querySelector('#agent [data-voice]')?.click();}
     if(b.hasAttribute('data-tools-start'))FocusUI.setup({taskId:P.currentTask()?.id,selected:P.chosen(),origin:'Toolbox'});
@@ -2247,7 +2247,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 })();
 
 </script>
-  <script src="calendar-tools.js?v=20261212"></script>
+  <script src="calendar-tools.js?v=20261213"></script>
   <script data-source="calendar.js">
 (() => {
   const store=window.Articul8;
@@ -2701,14 +2701,14 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 })();
 
 </script>
-  <script src="concentr8-google-calendar.js?v=20261212"></script>
-<script src="concentr8-signin.js?v=20261212"></script>
-<script src="concentr8-sync.js?v=20261212"></script>
-<script src="concentr8-flow.js?v=20261212"></script>
-<script src="concentr8-courses.js?v=20261212"></script>
-<script src="concentr8-session.js?v=20261212"></script>
-<script src="onboarding.js?v=20261212"></script>
-<script src="task-placement.js?v=20261212"></script>
+  <script src="concentr8-google-calendar.js?v=20261213"></script>
+<script src="concentr8-signin.js?v=20261213"></script>
+<script src="concentr8-sync.js?v=20261213"></script>
+<script src="concentr8-flow.js?v=20261213"></script>
+<script src="concentr8-courses.js?v=20261213"></script>
+<script src="concentr8-session.js?v=20261213"></script>
+<script src="onboarding.js?v=20261213"></script>
+<script src="task-placement.js?v=20261213"></script>
   <script data-source="elevenlabs.js">
 /* Optional ElevenLabs voice through the Concentr8 server. ON by default.
    ?api=http://localhost:8000 uses another address (remembered), ?api=off turns it
@@ -3475,7 +3475,7 @@ ${tile(P.icon(P.paths.timer,22),d.sessions.length,'Focus sessions')}${tile(P.ico
 })();
 
 </script>
-<script src="home-next.js?v=20261212"></script>
+<script src="home-next.js?v=20261213"></script>
   <script data-source="pages.js">
 (() => {
   const content=document.getElementById('page-content'),app=document.querySelector('.app'),home=document.querySelector('.workspace');

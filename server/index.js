@@ -1071,11 +1071,12 @@ function send(res, status, body, type = 'application/json') {
 // Why a separate token per phone: signing in on the web app again replaces the main token, which must not log the phone out.
 const linkCodes = new Map(); // code -> { userId, expires }. Memory only: a restart just means "ask for a new code".
 const linkFailures = { count: 0, since: 0 };
-const LINK_CODE_MS = 10 * 60_000, MAX_LINK_FAILURES = 20, MAX_DEVICES = 5;
-const LINK_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I: the code is typed by hand
+const LINK_CODE_MS = 10 * 60_000, MAX_LINK_FAILURES = 10, MAX_DEVICES = 5;
+// Four digits: easy to type. Safe enough because a code lives 10 minutes, works once, and wrong guesses are limited (MAX_LINK_FAILURES).
 function newLinkCode(userId) {
   for (const [code, v] of linkCodes) if (v.expires < Date.now()) linkCodes.delete(code);
-  const code = Array.from(crypto.randomBytes(8), (b) => LINK_ALPHABET[b % LINK_ALPHABET.length]).join('');
+  let code;
+  do { code = String(crypto.randomInt(0, 10_000)).padStart(4, '0'); } while (linkCodes.has(code)); // two students never share a live code
   linkCodes.set(code, { userId, expires: Date.now() + LINK_CODE_MS });
   return code;
 }
@@ -1083,7 +1084,7 @@ function redeemLinkCode(raw) {
   const now = Date.now();
   if (now - linkFailures.since > LINK_CODE_MS) Object.assign(linkFailures, { count: 0, since: now });
   if (linkFailures.count >= MAX_LINK_FAILURES) throw httpError(429, 'Too many wrong codes. Wait a few minutes.');
-  const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const code = String(raw || '').replace(/\D/g, '');
   const entry = linkCodes.get(code);
   if (!entry || entry.expires < now || !data.users[entry.userId]) {
     linkFailures.count += 1;
