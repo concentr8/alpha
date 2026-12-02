@@ -36,3 +36,8 @@ Sign in with Google itself (openid, email, profile) has no warning. Next: connec
 ## Item 3b: Calendar with the private iCal address (CON-90)
 Calendar settings get a field "Private calendar address". The server reads it (read-only, encrypted at rest, up to three).
 See ADR 0052. Test: server/test/ical-feed.test.js; live: add a real address and see events on the right days.
+
+## Item 3c: Calendar polish (CON-79)
+Today's date in the calendar header is dark brown (ink) with a light number, so it no longer looks like the selected week.
+New letters in the calendar: D day, W week, M month, J back one step, K forward one step (they press the existing buttons).
+Existing: N new event, T today, arrow keys one day. Left for later: more letters for find time and the visibility list.
