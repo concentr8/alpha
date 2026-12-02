@@ -22,8 +22,8 @@ Every main page in the sidebar (Home, Courses, Toolbox, To Do List, Data, Calend
 in the style of the existing icons (24-grid, 1.7 stroke). No new colours or buttons. The page "Data" is renamed "Report" in item 2.
 
 ## Item 2: Report page (CON-74)
-"Data" is now called "Report" (sidebar, page heading, "Session complete" button). Until 300 minutes of focus are recorded the
-page shows only one sentence with the progress, plus "Reset all data" (which stays). Letter shortcuts D, W, Q, S, Y pick
+"Data" is now called "Report" (sidebar, page heading, "Session complete" button). The 300-minute gate was removed on 2026-12-01: the report
+always shows ("Reset all data" stays). Letter shortcuts D, W, Q, S, Y pick
 Day, Week, Quarter, Semester, Year. The two arrows sit together next to the date, and History is closer to the section above.
 Left for later: the admin overview (CON-75) and data collection (CON-73). The internal page key stays "Data" so no stored state breaks.
 
