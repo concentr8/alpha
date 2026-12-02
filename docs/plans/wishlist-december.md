@@ -126,8 +126,8 @@ A very large private calendar took about a minute to download. Now the last copy
 background (at most one refresh per calendar at a time). Only the very first load waits.
 
 ## Item 19: People photos (CON-75)
-Body Doubling and the Room show a portrait photo instead of a letter. The server downloads six small Pixabay previews
-once a day and serves them itself (Pixabay does not allow hotlinking). If there is no photo, the letter stays.
+Body Doubling and the Room show a portrait photo instead of a letter. The photos are five friendly portraits chosen by Jonas
+(frontend/people/), matched to the names by gender and cropped gently on the face. If a photo is missing, the letter stays.
 
 ## Item 20: bCourses courses and analysis (CON-72)
 The Canvas import dialog shows the founder's real bCourses courses with the next assignment and how much is due in 14 days
@@ -142,3 +142,6 @@ needs access to the billing data and stays "not measured yet".
 
 ## Item 23: Full-screen focus (CON-70)
 A "Full screen" button on the focus page uses the browser's full screen: sidebar and AI button hide, the clock grows, Esc leaves.
+
+## Item 24: Closing animation for the AI panel (CON-69)
+The AI panel now fades out (0.18 s) when closed, like it fades in. No animation for "less motion".

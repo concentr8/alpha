@@ -195,8 +195,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/app-icons.test.js | Tests: block list letter badges, no logo requests | New |
 | frontend/test/ical-calendar-list.test.js | Tests: iCal calendars are on the visible-calendars list, events may load for 70 s | New |
 | server/test/admin-stats.test.js | Tests: only ADMIN_EMAILS may read /api/admin/stats, counts only | New |
-| server/people-photos.js | Downloads six portrait previews from Pixabay once a day and serves them (Pixabay forbids hotlinking) | New |
-| server/test/people-photos.test.js | Tests: one download a day, no key means no photos | New |
+| frontend/people/ | Five friendly portrait photos from Jonas (alex, sam, adam, cathy, mina), cropped on the face | New |
 | frontend/test/people-photos.test.js | Tests: photos in Body Doubling and Room, letter as fallback | New |
 | server/bcourses.js | Reads the owner's courses and upcoming assignments from bCourses and counts the work due in 14 days (ADR 0056) | New |
 | server/test/bcourses.test.js | Tests: course list, workload numbers, no token | New |

@@ -13,3 +13,7 @@ test('the panel animates when it is shown and grows out of the button corner', (
 test('people who asked for less motion get no animation', () => {
   assert.match(html, /prefers-reduced-motion:reduce\)\{\.agent:not\(\[hidden\]\)\{animation:none\}\}/);
 });
+test('the panel fades out before it is hidden, unless the person asked for less motion', () => {
+  assert.match(html, /\.agent\.agent-closing\{animation:agent-out \.18s ease-in forwards\}/);
+  assert.match(html, /matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\)\{agent\.classList\.add\('agent-closing'\)/);
+});
