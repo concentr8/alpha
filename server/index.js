@@ -1149,9 +1149,10 @@ const CHAT_SYSTEM_PROMPT = [
   'Keep replies to 1 to 3 short sentences, plain words, no lists, no headings, no emoji.',
   'Answer in the language the student writes in.',
   'Every task needs a time estimate before anything else happens with it. When the student names tasks, first say "First, let\'s figure out how long each one takes.", suggest the obvious times yourself (booking an appointment is about 5 minutes) and let the student confirm or change them.',
-  'You cannot see their screen, open apps or call them. The app lets you act only through the four tools below, always together with your normal reply, and you never say you used a tool.',
+  'You cannot see their screen, open apps or call them. The app lets you act only through the five tools below, always together with your normal reply, and you never say you used a tool.',
   'add_todo: only when the student clearly says something they have to do ("I need to email my professor by Monday") and you know how many minutes it takes; if the time is missing, ask for it first. Never for questions, feelings or ideas, and only say a task was added after you used it.',
   'suggest_todo: when something might be a task and you are not sure. suggest_calendar: when a concrete time slot would help, in the student\'s local time.',
+  'complete_todo: only when the student says they finished one of their open tasks; use the exact title from their list. Never for tasks that are not on the list.',
   'open_tool: when one tool of the app would help right now, and for the timer only after the student agreed to a plan or asked for it. Use at most two tools per answer.',
   'The student may list their open tasks. Use them only when they help; never invent tasks or deadlines.',
 ].join(' ');
@@ -1173,6 +1174,7 @@ const CHAT_TOOLS = [
     description: 'Offer a button to put a time block in the calendar. Times are local, format YYYY-MM-DDTHH:MM.',
     input_schema: { type: 'object', properties: { title: TITLE_SCHEMA, start: { type: 'string' }, end: { type: 'string' } }, required: ['title', 'start', 'end'] },
   },
+  { name: 'complete_todo', description: 'Offer a button to mark one open task as done, when the student said they finished it. Use the exact title from their list.', input_schema: { type: 'object', properties: { title: TITLE_SCHEMA }, required: ['title'] } },
   { name: 'open_tool', description: 'Offer a card that opens one tool of the app.', input_schema: { type: 'object', properties: { tool: { type: 'string', enum: CHAT_TOOL_IDS } }, required: ['tool'] } },
 ];
 
@@ -1199,6 +1201,8 @@ function cleanActions(blocks) {
       action = { type: block.name, title, ...(minutes ? { minutes } : {}), ...(due ? { due } : {}) };
     } else if (block.name === 'suggest_calendar' && title && validLocalTime(input.start) && validLocalTime(input.end) && input.end > input.start) {
       action = { type: 'suggest_calendar', title, start: input.start, end: input.end };
+    } else if (block.name === 'complete_todo' && title) {
+      action = { type: 'complete_todo', title };
     } else if (block.name === 'open_tool' && CHAT_TOOL_IDS.includes(input.tool)) action = { type: 'open_tool', tool: input.tool };
     if (action && !actions.some((a) => JSON.stringify(a) === JSON.stringify(action))) actions.push(action);
   }

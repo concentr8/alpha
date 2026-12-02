@@ -73,3 +73,9 @@ at least one call switched on.
 Profile > Sign in & subscription lists Free ($0), Plus ($9.99 per month) and Pro ($47.99 per month) and a Billing note.
 Report history, bCourses sync, video rooms and team overview are in every plan; only the admin dashboard is excluded.
 Plan names and differences are placeholders (marked AI generated) until Jack draws it. TODO: connect payment.
+
+## Item 10: Chat can mark tasks done
+The chat gets a fifth tool, `complete_todo`. When the student says they finished one of their open tasks, a "Done: title"
+button appears; pressing it marks that task done. The app checks the title against the real open tasks, so the model can
+never change a task that does not exist. Same pattern as the other chat buttons (ADR 0027). TODO: more actions
+(start the timer, change call times) once Jack draws how they should look.

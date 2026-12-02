@@ -1612,6 +1612,9 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
         let eventId=null;
         try{eventId=this.saveEvent({title:action.title,kind:'plan',start:action.start,end:action.end,allDay:false,taskId:null,notes:''});}catch(_){ /* The times were not valid after all: the button just goes away. */ }
         update(s=>{const a=s.messages.find(m=>m.id===messageId)?.actions?.[index];if(a){a.state=eventId?'done':'dismissed';a.eventId=eventId;}},'chat-action');
+      } else if(verb==='accept'&&action.state==='pending'&&action.type==='complete_todo'){
+        /* Only a task the student really has is marked; a title that matches nothing just removes the button. */
+        update(s=>{const a=s.messages.find(m=>m.id===messageId).actions[index];const task=s.tasks.find(t=>!t.done&&t.title===a.title);if(task)task.done=true;a.state=task?'done':'dismissed';},'tasks');
       } else if(verb==='accept'&&action.state==='pending'){
         update(s=>{
           const a=s.messages.find(m=>m.id===messageId).actions[index];
@@ -2959,12 +2962,13 @@ function setAgent(open, focusInput=true) {
         if(!tool)return '';
         return `<div class="chat-tool"><span class="chat-tool-icon">${Product.icon(Product.paths[tool.icon]||'',18)}</span><span class="chat-tool-name">${escapeHtml(tool.name)}</span><button type="button" class="chat-action solid" data-chat-tool="${escapeHtml(action.tool)}">Open</button></div>`;
       }
+      if(action.state==='done'&&action.type==='complete_todo')return `<p class="chat-note">Marked as done: ${title}</p>`;
       if(action.state==='done'&&action.type==='suggest_calendar')return `<p class="chat-note">Added to calendar: ${title}</p>`;
       const minutesText=(action.minutes?` (${Number(action.minutes)} min)`:'')+(action.due?` · due ${escapeHtml(action.due)}`:'');
       if(action.state==='done')return `<p class="chat-note">Added to to-do: ${title}${minutesText}${action.undoable?` · <button type="button" class="chat-undo" data-chat-action="undo" data-message="${id}" data-index="${index}">Undo</button>`:''}</p>`;
       if(action.state==='undone')return `<p class="chat-note">Removed from to-do: ${title}</p>`;
       if(action.state!=='pending')return '';
-      const label=action.type==='suggest_calendar'?`+ Calendar: ${escapeHtml(CalendarUI.timeLabel({kind:'plan',allDay:false,start:action.start,end:action.end}))}`:`+ To-do: ${title}${minutesText}`;
+      const label=action.type==='complete_todo'?`Done: ${title}`:action.type==='suggest_calendar'?`+ Calendar: ${escapeHtml(CalendarUI.timeLabel({kind:'plan',allDay:false,start:action.start,end:action.end}))}`:`+ To-do: ${title}${minutesText}`;
       const hint=next&&next.messageId===message.id&&next.index===index?'<kbd aria-hidden="true">\u21b5</kbd>':'';
       return `<button type="button" class="chat-action" data-chat-action="accept" data-message="${id}" data-index="${index}" title="${title}">${label}${hint}</button>`;
     });
