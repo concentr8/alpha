@@ -384,7 +384,7 @@ async function runKeyChecks() {
 // ---------- is Claude working? ----------
 // The last outcome of every Claude feature, shown (without any secret or student data) in /api/health, so a
 // deployment can be checked from outside: is the key set, does Claude answer, and did each feature work last time.
-const claudeStatus = { selfTest: null, greeting: null, firstStep: null, summary: null, relevance: null };
+const claudeStatus = { selfTest: null, greeting: null, firstStep: null, summary: null, relevance: null, flow: null };
 // The deploy workflow writes build.json with the commit, so a check after a deploy knows the new server is live.
 const BUILD = (() => {
   try {
@@ -1210,6 +1210,41 @@ async function guestChat(req, body) {
   }
 }
 
+// --- Flow reason phrased by Claude (CON-73) ---
+// Why only numbers go to Claude: tool names, minutes, hours and how often a session helped. No task names, no text.
+// Why cached per session count: the sentence changes only when the student has finished another session.
+async function flowReason(u, flow) {
+  const sessions = flow.sessions;
+  if (u.flowReason && u.flowReason.sessions === sessions) return u.flowReason.text;
+  if (!env.ANTHROPIC_API_KEY) return flow.reason;
+  const facts = flows.flowFacts(u.studyEvents);
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: claudeModel(),
+        thinking: noThinking(),
+        max_tokens: 120,
+        system: 'You write one short, warm sentence (at most 30 words, plain words, no emoji, English) telling a student why their suggested focus routine fits them, using only the numbers given. Never invent facts.',
+        messages: [{ role: 'user', content: `Suggested routine: ${flow.steps.map((x) => `${x.minutes} min ${x.tool}`).join(', then ')}.\nTheir data: ${JSON.stringify(facts)}` }],
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) { noteClaude('flow', false, `status ${res.status}`); return flow.reason; }
+    const data = await res.json();
+    const text = oneLine((data.content || []).find((c) => c.type === 'text')?.text, 240);
+    if (!text) return flow.reason;
+    noteClaude('flow', true);
+    u.flowReason = { sessions, text };
+    save();
+    return text;
+  } catch (err) {
+    noteClaude('flow', false, err.name);
+    return flow.reason;
+  }
+}
+
 // --- AI chat in the app (the agent panel in frontend/index.html) ---
 const CHAT_SYSTEM_PROMPT = [
   'You are Concentr8, a calm study helper inside a focus app for students with ADHD.',
@@ -1584,7 +1619,9 @@ async function route(req, res) {
       return send(res, 200, { ok: true });
     }
     if (p === '/api/flow' && m === 'GET') {
-      return send(res, 200, flows.suggestFlow(u.studyEvents));
+      const flow = flows.suggestFlow(u.studyEvents);
+      if (flow.learned) flow.reason = await flowReason(u, flow);
+      return send(res, 200, flow);
     }
     if (p === '/api/me' && m === 'GET') {
       return send(res, 200, { id: u.id, isAdmin: isAdmin(u), email: u.email || null, name: u.googleName || null, phoneNumber: phoneOf(u), callTime: u.callTime, callSlots: publicSlots(u), timezone: u.timezone, paused: u.paused });

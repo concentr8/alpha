@@ -3,7 +3,8 @@
 // Checks study events are cleaned and capped, and the suggested flow follows what worked for the student.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { addEvents, cleanEvent, suggestFlow, MAX_EVENTS } = require('../flows');
+const flows = require('../flows');
+const { addEvents, cleanEvent, suggestFlow, MAX_EVENTS } = flows;
 
 const ev = (over = {}) => ({ id: Math.random().toString(36).slice(2), finishedAt: Date.now(), focusMs: 25 * 60000, tools: ['timer'], helpful: null, startHour: 9, ...over });
 
@@ -67,4 +68,9 @@ test('the server stores study events and suggests a flow', async () => {
   assert.equal((await fetch(`${base}/api/study-events`, { method: 'DELETE', headers })).status, 200);
   assert.equal((await (await fetch(`${base}/api/flow`, { headers })).json()).learned, false);
   server.close();
+});
+
+test('flowFacts summarises what worked without any text of the student', () => {
+  const events = [1, 2, 3].map((i) => flows.cleanEvent({ id: `e${i}`, finishedAt: i, focusMs: 25 * 60000, tools: ['breathing', 'timer'], helpful: i !== 2 }));
+  assert.deepEqual(flows.flowFacts(events), { sessions: 3, routines: [{ tools: 'breathing+timer', sessions: 3, helpfulOfRated: '2/3', averageMinutes: 25 }] });
 });

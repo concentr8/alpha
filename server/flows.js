@@ -82,4 +82,19 @@ function suggestFlow(events) {
     reason: `From your ${usable.length} sessions: ${toolText} for about ${minutes} minutes worked best${bestHour === null ? '' : `, usually around ${String(bestHour).padStart(2, '0')}:00`}.` };
 }
 
-module.exports = { addEvents, cleanEvent, suggestFlow, MAX_EVENTS, MIN_SESSIONS_TO_LEARN };
+/** Compact numbers about what worked, for the sentence Claude writes. Nothing here can identify a task. */
+function flowFacts(events) {
+  const usable = (Array.isArray(events) ? events : []).filter((e) => e.focusMs >= MIN_FOCUS_MINUTES * 60000);
+  const groups = new Map();
+  for (const e of usable) {
+    const key = e.tools.join('+') || 'timer';
+    const g = groups.get(key) || { tools: key, sessions: 0, helpful: 0, rated: 0, minutes: 0 };
+    g.sessions += 1;
+    g.minutes += e.focusMs / 60000;
+    if (e.helpful !== null) { g.rated += 1; if (e.helpful) g.helpful += 1; }
+    groups.set(key, g);
+  }
+  return { sessions: usable.length, routines: [...groups.values()].map((g) => ({ tools: g.tools, sessions: g.sessions, helpfulOfRated: `${g.helpful}/${g.rated}`, averageMinutes: Math.round(g.minutes / g.sessions) })) };
+}
+
+module.exports = { flowFacts, addEvents, cleanEvent, suggestFlow, MAX_EVENTS, MIN_SESSIONS_TO_LEARN };
