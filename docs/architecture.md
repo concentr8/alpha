@@ -102,6 +102,8 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | server/voice.js | ElevenLabs speech for the app: read aloud and voice input, limits and audio cache (ADR 0023) | New |
 | server/key-checks.js | Checks that the bCourses token and the Pixabay key work; /api/health shows only works/fails (ADR 0051) | New |
 | server/test/key-checks.test.js | Tests: the checks never repeat a token, a key or an answer body | New |
+| server/ical-feed.js | Reads a private iCal calendar address (checks the host, expands repeating events); no Google permission needed (ADR 0052) | New |
+| server/test/ical-feed.test.js | Tests: address check, time zones, all-day events, repeats, changed dates | New |
 | docs/decisions/0051-health-shows-whether-keys-work.md | ADR: /api/health shows whether the bCourses token and the Pixabay key work, never the secrets | New |
 | server/test/voice.test.js | Tests for the voice routes | New |
 | server/test/chat-actions.test.js | Tests for the chat `actions` (tool use): only valid actions get through, at most 2, bad times and unknown tools are dropped | New |
