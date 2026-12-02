@@ -253,11 +253,11 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .cal-scroll{overflow:auto;min-height:0;flex:1;border:1px solid var(--line);overscroll-behavior:contain;}
 .cal-table{min-width:680px;}
 .cal-head,.cal-allday,.cal-body{display:grid;grid-template-columns:60px repeat(7,minmax(0,1fr));}
-.cal-head{height:76px;position:sticky;top:0;background:var(--surface);z-index:2;border-bottom:1px solid var(--line);}
+.cal-head{height:76px;position:sticky;top:0;background:var(--surface);z-index:4;border-bottom:1px solid var(--line);}
 .cal-date{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:16px;border-left:1px solid var(--line);}
 .cal-date strong{font-size:24px;font-weight:400;}
 .cal-date.is-today{background:var(--surface-muted);}
-.cal-allday{position:sticky;top:76px;background:var(--surface);z-index:2;min-height:44px;border-bottom:1px solid var(--line);}
+.cal-allday{position:sticky;top:76px;background:var(--surface);z-index:4;min-height:44px;border-bottom:1px solid var(--line);}
 .cal-allday>div{padding:5px;border-left:1px solid var(--line);min-width:0;}
 .cal-allday>div:first-child{border:0;font-size:16px;display:flex;align-items:center;justify-content:center;}
 .cal-deadline-day{display:block;width:100%;font-size:16px;text-align:left;background:var(--surface-muted);border:0;border-left:3px solid var(--muted);padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:none;}

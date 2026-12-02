@@ -26,3 +26,9 @@ in the style of the existing icons (24-grid, 1.7 stroke). No new colours or butt
 page shows only one sentence with the progress, plus "Reset all data" (which stays). Letter shortcuts D, W, Q, S, Y pick
 Day, Week, Quarter, Semester, Year. The two arrows sit together next to the date, and History is closer to the section above.
 Left for later: the admin overview (CON-75) and data collection (CON-73). The internal page key stays "Data" so no stored state breaks.
+
+## Item 3: Calendar bug (CON-78)
+The line that marks the current time was drawn over the sticky "Due" row when the student scrolled. The header and the
+"Due" row now sit above the line (z-index 4 instead of 2). Nothing else changes in the picture.
+Finding: Connect Google Calendar asks for a sensitive Google scope that Google has not verified, so students see a warning.
+Sign in with Google itself (openid, email, profile) has no warning. Next: connect the calendar without that scope.
