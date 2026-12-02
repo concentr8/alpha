@@ -77,7 +77,11 @@
   "Private calendar address": "Dirección privada del calendario",
   "Add calendar": "Añadir calendario",
   "Remove": "Quitar",
-  "No Google permission screen. In Google Calendar open Settings, choose your calendar and copy the \"Secret address in iCal format\". Paste it here.": "Sin pantalla de permisos de Google. En Google Calendar abre Configuración, elige tu calendario y copia la «Dirección secreta en formato iCal». Pégala aquí."
+  "No Google permission screen. In Google Calendar open Settings, choose your calendar and copy the \"Secret address in iCal format\". Paste it here.": "Sin pantalla de permisos de Google. En Google Calendar abre Configuración, elige tu calendario y copia la «Dirección secreta en formato iCal». Pégala aquí.",
+  "Appearance": "Apariencia",
+  "Light": "Claro",
+  "Night": "Noche",
+  "High contrast": "Alto contraste"
   };
   if (root.I18n) root.I18n.add('es', entries);
   if (typeof module !== 'undefined') module.exports = entries;
