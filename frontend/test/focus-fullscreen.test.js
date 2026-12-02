@@ -13,7 +13,7 @@ test('the focus page has a Full screen button that enters and leaves full screen
 
 test('in full screen the sidebar is hidden and the clock is larger', () => {
   assert.match(html, /html:fullscreen \.sidebar,html:fullscreen #ai-toggle,html:fullscreen #resume-focus\{display:none\}/);
-  assert.match(html, /html:fullscreen \.focus-layout \.timer-dial\{width:min\(70dvh,70vw\)/);
+  assert.match(html, /html:fullscreen \.focus-layout \.timer-dial\{width:min\(70dvh,100%\)/);
 });
 
 test('full screen also removes the sidebar column so the page is not squeezed', () => {
