@@ -11,7 +11,7 @@ test('the toolbar has a video room button that swaps the grid for the Jitsi fram
   assert.match(html, /\$\{videoOpen\?videoFrame\(person\)/);
 });
 test('the frame only gets the permissions a call needs and sends no referrer', () => {
-  assert.match(html, /src="https:\/\/meet\.jit\.si\/Concentr8-/);
+  assert.match(html, /src="https:\/\/meet\.ffmuc\.net\/Concentr8-/);
   assert.match(html, /allow="camera; microphone; display-capture; fullscreen" referrerpolicy="no-referrer"/);
 });
 test('leaving the room closes the video room', () => {
