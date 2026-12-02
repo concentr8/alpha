@@ -30,7 +30,7 @@ function checkAddress(value) {
 async function fetchFeed(address, fetchImpl) {
   let response, text;
   try {
-    response = await fetchImpl(address, { redirect: 'manual', signal: AbortSignal.timeout(30000),
+    response = await fetchImpl(address, { redirect: 'manual', signal: AbortSignal.timeout(50000),
       headers: { Accept: 'text/calendar' } });
     text = await response.text();
   } catch (err) {
