@@ -4,32 +4,32 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { nextStep, pickCalendar } = require('../onboarding.js');
 
-const newStudent = { signedIn: true, demo: false, done: {}, calendar: 'disconnected', openTodos: 0 };
+const newStudent = { signedIn: true, demo: false, done: {}, calendar: 'disconnected' };
 
 test('a new student gets the calendar step first', () => {
   assert.equal(nextStep(newStudent), 'calendar');
 });
 
-test('after the calendar step (connected or "Not now") comes the first to-do', () => {
-  assert.equal(nextStep({ ...newStudent, done: { calendar: 'connected' } }), 'first-todo');
-  assert.equal(nextStep({ ...newStudent, done: { calendar: 'skipped' } }), 'first-todo');
+test('after the calendar step (connected or "Not now") nothing more is asked', () => {
+  assert.equal(nextStep({ ...newStudent, done: { calendar: 'connected' } }), null);
+  assert.equal(nextStep({ ...newStudent, done: { calendar: 'skipped' } }), null);
 });
 
 test('a calendar that is already connected skips step 2', () => {
-  assert.equal(nextStep({ ...newStudent, calendar: 'connected' }), 'first-todo');
+  assert.equal(nextStep({ ...newStudent, calendar: 'connected' }), null);
 });
 
 test('no Google on the server or no answer: step 2 is skipped this time', () => {
-  assert.equal(nextStep({ ...newStudent, calendar: 'unconfigured' }), 'first-todo');
-  assert.equal(nextStep({ ...newStudent, calendar: 'unknown' }), 'first-todo');
+  assert.equal(nextStep({ ...newStudent, calendar: 'unconfigured' }), null);
+  assert.equal(nextStep({ ...newStudent, calendar: 'unknown' }), null);
 });
 
-test('a student who already has an open to-do never gets step 3', () => {
-  assert.equal(nextStep({ ...newStudent, done: { calendar: 'skipped' }, openTodos: 2 }), null);
+test('a skipped calendar step is not asked again', () => {
+  assert.equal(nextStep({ ...newStudent, done: { calendar: 'skipped' } }), null);
 });
 
-test('nothing is asked twice: both steps done means no step', () => {
-  assert.equal(nextStep({ ...newStudent, done: { calendar: 'skipped', firstTodo: 'done' } }), null);
+test('nothing is asked twice: a finished step is never asked again', () => {
+  assert.equal(nextStep({ ...newStudent, done: { calendar: 'skipped' } }), null);
 });
 
 test('signed out or in demo mode: no step', () => {

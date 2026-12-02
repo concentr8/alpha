@@ -12,8 +12,7 @@ let browser;
 before(async () => { site = await h.serveFrontend(); browser = await h.launchBrowser(); });
 after(async () => { await browser.close(); await site.close(); });
 
-const STEP2 = 'Step 2 of 3';
-const STEP3 = 'Step 3 of 3';
+const STEP2 = 'Step 2 of 2';
 const dialogText = (page) => page.evaluate(() => [...document.querySelectorAll('dialog[open]')].map((d) => d.innerText).join('\n'));
 const state = (page) => page.evaluate(() => {
   const s = window.Articul8.state;
@@ -34,9 +33,6 @@ async function arriveAtCalendarStep(scenario = 'new', options = {}) {
   return { context, mock, page, errors };
 }
 
-// Step 3 has arrived when its field has focus (the plan: "the field in step 3 has focus on arrival").
-const waitForFirstTodoField = (page) => page.waitForFunction(() => document.activeElement && document.activeElement.matches('[data-onboarding-todo] input'), null, { timeout: 15_000 });
-
 test('1. while the server answer is held, "Opening Google sign-in…" shows and the page is not blank', async () => {
   const context = await h.newContext(browser, site.base);
   const mock = await h.mockServer(context, { appUrl: site.appUrl, holdSignIn: true });
@@ -52,52 +48,28 @@ test('1. while the server answer is held, "Opening Google sign-in…" shows and 
   await context.close();
 });
 
-test('2. happy path: Google → step 2 → one click connects, saves the account calendar, step 3 focused, Enter adds the to-do', async () => {
-  const { context, mock, page, errors } = await arriveAtCalendarStep('new', { holdChat: true });
+test('2. happy path: Google → step 2 → one click connects, saves the account calendar and the app opens', async () => {
+  const { context, mock, page, errors } = await arriveAtCalendarStep('new');
   assert.match(await dialogText(page), new RegExp(STEP2, 'i'));
   const popup = context.waitForEvent('page');
   await page.click('[data-onboarding-connect]');
   const google = await popup;
   await google.waitForEvent('close', { timeout: 10_000 });
-  await waitForFirstTodoField(page);
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 15_000 });
   assert.deepEqual(mock.saved, [h.EMAIL], 'the calendar whose id is the account email was saved without another click');
-  assert.match(await dialogText(page), new RegExp(STEP3, 'i'));
-  assert.equal(await h.clicksSoFar(page), 1, 'one click inside Concentr8 before typing');
-
-  await page.keyboard.type('Read chapter 4');
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => window.Articul8.state.tasks.some((x) => x.title === 'Read chapter 4'), null, { timeout: 2_000 });
-  assert.ok(mock.chatCalls <= 1 && mock.chat.count() === mock.chatCalls, 'the chat reply has not arrived yet');
-  const before = await page.evaluate(() => window.Articul8.state.messages.filter((m) => m.role === 'assistant').length);
-  assert.equal(before, 0, 'the to-do exists before the chat reply');
-
-  mock.chat.release();
-  await page.locator('.c8-next .c8-next__title').first().waitFor({ timeout: 5_000 });
-  assert.equal(await page.locator('.c8-next .c8-next__title').first().innerText(), 'Read chapter 4');
-  assert.equal(await page.locator('dialog[open]').count(), 0, 'no first-start screen is left open');
+  assert.equal(await h.clicksSoFar(page), 1, 'one click inside Concentr8');
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-test('3. "Not now" goes to step 3, and after a reload the calendar step never returns', async () => {
+test('3. "Not now" opens the app, and after a reload the calendar step never returns', async () => {
   const { context, page } = await arriveAtCalendarStep();
   await page.click('[data-onboarding-later]');
-  await waitForFirstTodoField(page);
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 10_000 });
   assert.equal((await state(page)).onboarding.calendar, 'skipped');
 
   await h.resetSteps(page);
   await page.reload();
-  // Without a to-do, step 3 may come back (it asks for the first to-do); step 2 must not.
-  await waitForFirstTodoField(page);
-  assert.deepEqual(await h.stepsSeen(page), [STEP3]);
-
-  await page.keyboard.type('Read chapter 4');
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await h.resetSteps(page);
-  await page.reload();
-  await page.locator('.c8-next').first().waitFor({ timeout: 10_000 });
-  await page.waitForFunction(() => window.Articul8.state.onboarding.firstTodo === 'done');
   await page.waitForTimeout(1_000); // give a wrongly returning step the time it would need to show
   assert.deepEqual(await h.stepsSeen(page), [], 'no step returns after a reload');
   assert.equal(await page.locator('dialog[open]').count(), 0);
@@ -129,25 +101,11 @@ test('5. server unreachable: "We could not reach Concentr8." and "Continue with 
   await context.close();
 });
 
-test('6. empty Enter in step 3 shows "Type a to-do first."', async () => {
-  const { context, page } = await arriveAtCalendarStep();
-  await page.click('[data-onboarding-later]');
-  await waitForFirstTodoField(page);
-  const error = page.locator('#onboarding-todo-error');
-  assert.equal(await error.isVisible(), false);
-  await page.keyboard.press('Enter');
-  await error.waitFor({ state: 'visible', timeout: 2_000 });
-  assert.equal((await error.innerText()).trim(), 'Type a to-do first.');
-  assert.deepEqual((await state(page)).tasks, [], 'nothing was added');
-  await context.close();
-});
-
 test('7. Escape on step 2 behaves like "Not now"', async () => {
   const { context, page } = await arriveAtCalendarStep();
   await page.keyboard.press('Escape');
-  await waitForFirstTodoField(page);
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 10_000 });
   assert.equal((await state(page)).onboarding.calendar, 'skipped');
-  assert.match(await dialogText(page), new RegExp(STEP3, 'i'));
   await context.close();
 });
 
@@ -158,7 +116,7 @@ test('8. a new account has 0 to-dos, 0 courses and 0 calendar events', async () 
   await context.close();
 });
 
-test('9. an existing account keeps its own to-dos and never sees step 3', async () => {
+test('9. an existing account keeps its own to-dos and sees no first-start step', async () => {
   const context = await h.newContext(browser, site.base);
   await h.mockServer(context, { scenario: 'existing', appUrl: site.appUrl });
   await h.seed(context, {
@@ -168,7 +126,7 @@ test('9. an existing account keeps its own to-dos and never sees step 3', async 
   await h.recordSteps(context);
   const page = await context.newPage();
   await page.goto(site.appUrl);
-  await page.waitForFunction(() => window.Articul8.state.onboarding.firstTodo === 'had-todos', null, { timeout: 10_000 });
+  await page.waitForFunction(() => window.Articul8.state.onboarding.calendar, null, { timeout: 10_000 });
   await page.waitForTimeout(1_000); // a wrongly shown step would appear within this time
   const s = await state(page);
   assert.deepEqual(s.tasks, ['My own essay']);
@@ -201,7 +159,6 @@ test('11. keyboard: a second Enter right after "Connect Google Calendar" does no
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await popup;
-  await page.locator('[data-onboarding-todo]').waitFor({ timeout: 10_000 });
-  assert.equal(await page.evaluate(() => window.Articul8.state.onboarding.calendar), 'connected');
+  await page.waitForFunction(() => window.Articul8.state.onboarding.calendar === 'connected', null, { timeout: 10_000 });
   await context.close();
 });

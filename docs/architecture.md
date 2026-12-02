@@ -119,7 +119,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/i18n.js | Translation layer: I18n.t(text, values), English fallback, fills {patterns} without translating the student's words | New |
 | frontend/i18n/de.js, fr.js, es.js | German ("du"), French ("tu") and Spanish (Spain) texts keyed by the English text | New |
 | frontend/test/i18n.test.js | Tests for the translation layer; fails when a text passed to t() lacks a translation | New |
-| frontend/onboarding.js | Steps 2 and 3 of the first start: calendar with a quiet "Not now", then the first to-do (ADR 0048) | New |
+| frontend/onboarding.js | Step 2 of the first start: calendar with a quiet "Not now" (no first-to-do step since 2026-12-01, ADR 0060) | New |
 | frontend/test/onboarding.test.js | Tests for which first-start step shows when and which calendar is picked | New |
 | docs/decisions/0048-first-start-in-three-steps.md | ADR: first start in three steps, calendar step right after sign-in, samples only in demo mode | New |
 | docs/decisions/0050-call-server-runs-on-tum-azure.md | ADR: the app, tests and deploy use the call server on the TUM Azure subscription (`concentr8-calls`) | New |
@@ -130,7 +130,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/home-next.test.js | Tests for the order of to-dos on Home, due-date words and time left | New |
 | e2e/package.json, e2e/README.md | End-to-end browser tests: Playwright as the only dev dependency, `node --test`; how to run them (not in CI, which has no browser) | New |
 | e2e/helpers.js | Shared test setup: serves frontend/ locally, launches Chrome (CHROME_PATH), mocks the Concentr8 server and Google with switchable scenarios | New |
-| e2e/first-start.test.js | Browser tests for the first start: status line, calendar step in one click, first to-do, failure texts, new and existing accounts, demo | New |
+| e2e/first-start.test.js | Browser tests for the first start: status line, calendar step in one click, see ADR 0060 | New |
 | e2e/home.test.js | Browser tests for Home in demo mode: one-click focus, order, N key, Undo, empty card, reload, chat card, targets, 320 px, German | New |
 | docs/decisions/0049-home-leads-with-the-next-to-do.md | ADR: Home leads with the next to-do, one-click focus, fresh Home on every start | New |
 | frontend/index.html `simplicity-components.css` block | `c8-` building blocks of the redesign (buttons, checkbox, Next card, rows, field, messages, onboarding) | New |

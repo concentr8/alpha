@@ -1,7 +1,7 @@
-// Purpose: steps 2 and 3 of the first start (docs/plans/simplicity-redesign.md 3.1, ADR 0048). Step 1, signing in, is
+// Purpose: step 2 of the first start (docs/plans/simplicity-redesign.md 3.1, ADR 0048). Step 1, signing in, is
 //          frontend/concentr8-signin.js. Step 2 connects Google Calendar with one button (quiet "Not now", ADR 0045) and picks a
-//          calendar by itself. Step 3 asks for the one thing to get done; Enter creates the to-do at once and hands the same
-//          words to the chat. Each step shows once per account in this browser; nothing is asked twice; there is no tour.
+//          calendar by itself. There is no step 3: nobody has to name a task to get in (removed 2026-12-01).
+//          The step shows once per account in this browser; nothing is asked twice; there is no tour.
 // Called by: frontend/index.html (script tag after concentr8-google-calendar.js and concentr8-signin.js); frontend/test/onboarding.test.js
 //            loads the pure parts (nextStep, pickCalendar) in Node.
 // Calls: window.Concentr8 (isSignedIn, ask), window.Concentr8Demo, window.Concentr8GoogleCalendar.onboarding, window.Articul8
@@ -10,10 +10,9 @@
 (function (root) {
   // Which step to show now, or null. calendar: what the calendar check answered (connected | disconnected | unconfigured |
   // signin | unknown). Why "unknown" skips the step without marking it done: the server was not reachable, so ask next time.
-  function nextStep({ signedIn, demo, done = {}, calendar = 'unknown', openTodos = 0 }) {
+  function nextStep({ signedIn, demo, done = {}, calendar = 'unknown' }) {
     if (!signedIn || demo) return null;
     if (!done.calendar && calendar === 'disconnected') return 'calendar';
-    if (!done.firstTodo && openTodos === 0) return 'first-todo';
     return null;
   }
 
@@ -34,7 +33,7 @@
   const store = () => root.Articul8;
   const isDemo = () => Boolean(root.Concentr8Demo && root.Concentr8Demo.isDemo());
   const calendarApi = () => root.Concentr8GoogleCalendar && root.Concentr8GoogleCalendar.onboarding;
-  const STEPS = 3; // 1 sign-in, 2 calendar, 3 first to-do
+  const STEPS = 2; // 1 sign-in, 2 calendar
 
   const dialog = document.createElement('dialog');
   dialog.className = 'c8-screen onboarding-dialog';
@@ -114,40 +113,10 @@
     advance();
   }
 
-  // ----- Step 3: the first to-do -----
-  function showFirstTodo() {
-    dialog.innerHTML = '<form class="c8-onboarding" data-onboarding-todo novalidate>'
-      + `<div class="c8-step">${t('Step {n} of {total}', { n: 3, total: STEPS })}</div>`
-      + `<h1 class="c8-title" id="onboarding-title">${t('What is the one thing you need to get done?')}</h1>`
-      + `<div class="c8-field" style="width:min(100%,var(--content-width))"><input name="todo" autocomplete="off" maxlength="2000" aria-label="${t('Your first to-do')}" placeholder="${t('For example: read chapter 4')}"><span class="c8-kbd" aria-hidden="true">${t('Enter')}</span></div>`
-      + `<p class="c8-meta">${t('You can add more later.')}</p>`
-      + `<button class="c8-btn c8-btn--quiet" type="button" data-onboarding-skip>${t('Not now')}</button></form>`;
-    const form = dialog.querySelector('form');
-    const input = form.elements.todo;
-    form.onsubmit = (event) => {
-      event.preventDefault();
-      const text = input.value.trim();
-      // Why Enter on an empty field skips: nobody has to invent a task to get into the app.
-      if (!text) { markDone('firstTodo', 'skipped'); close(); return; }
-      // Why local first: the to-do must appear at once, also when the server is slow or down.
-      store().addTask(text);
-      markDone('firstTodo', 'done');
-      close();
-      // The chat asks its one or two questions about the same words (ADR 0031); the message links to the new to-do.
-      store().newChat();
-      store().send(text);
-      if (root.Concentr8 && root.Concentr8.ask) root.Concentr8.ask();
-    };
-    form.querySelector('[data-onboarding-skip]').onclick = () => { markDone('firstTodo', 'skipped'); close(); };
-    open();
-    input.focus();
-  }
-
-  // Escape is "Not now" on step 2 and "later" on step 3; it never leaves a half-open screen.
+  // Escape is "Not now" on the calendar step; it never leaves a half-open screen.
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     if (dialog.querySelector('[data-onboarding-later]')) later();
-    else if (dialog.querySelector('[data-onboarding-todo]')) { markDone('firstTodo', 'skipped'); close(); }
   });
 
   // Decides and shows the next step; closes the screen when nothing is left.
@@ -166,19 +135,15 @@
         // Why remember "unavailable": Google is not set up on this server, which does not change from one start to the next.
         if (calendar === 'unconfigured') markDone('calendar', 'unavailable');
       }
-      const openTodos = s.state.tasks.filter((task) => !task.done).length;
-      // A student who already has a to-do never gets step 3, not even after deleting them all later.
-      if (openTodos > 0 && !(s.state.onboarding || {}).firstTodo) markDone('firstTodo', 'had-todos');
-      const step = nextStep({ signedIn: true, demo: false, done: s.state.onboarding, calendar, openTodos });
+      const step = nextStep({ signedIn: true, demo: false, done: s.state.onboarding, calendar });
       if (step === 'calendar') showCalendar('ready');
-      else if (step === 'first-todo') showFirstTodo();
       else close();
     } finally {
       running = false;
     }
   }
 
-  const finished = () => { const done = (store() && store().state.onboarding) || {}; return done.calendar && done.firstTodo; };
+  const finished = () => { const done = (store() && store().state.onboarding) || {}; return done.calendar; };
   // On start and right after signing in (concentr8-signin.js and concentr8-server.js fire concentr8:auth).
   root.addEventListener('concentr8:auth', () => { if (root.Concentr8.isSignedIn() && !finished()) advance(); });
   if (!finished()) advance();
