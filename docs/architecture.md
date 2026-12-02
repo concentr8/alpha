@@ -210,3 +210,5 @@ Settings > Branches > rule for `main`: require a pull request with 1 approval,
 require the `tests` check to pass, block force pushes. Branch protection may
 not be available for private repos on a free plan.
 | docs/decisions/0037-jack-warm-design-2026-11-04.md | ADR: Jack's warm design of 2026-11-04 merged the way ADR 0036 describes | New |
+| docs/design/bear-sketches/ | 30 black-and-white bear logo sketches (SVG) with a gallery page, for Jonas to choose from (CON-67) | New |
+| docs/design/bear-logo-prompt.md | The prompt that describes the bear logo for an image or vector tool | New |
