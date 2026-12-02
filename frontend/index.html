@@ -740,7 +740,7 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .page-content > .dialog-actions { justify-content:flex-start; margin-bottom:var(--space-5); }
 .sidebar .profile { display:flex; align-items:center; gap:var(--space-3); }
 .sidebar .profile .avatar { width:32px; height:32px; font-size:var(--text-sm); }
-.person-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatar,.camera-frame{position:relative;overflow:hidden}
+.person-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:inherit}.avatar,.camera-frame{position:relative;overflow:hidden}
 .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
 .profile-picture { margin:var(--space-3) 0 var(--space-2); }
 .profile-picture .avatar { width:72px; height:72px; font-size:var(--text-xl); }
@@ -3336,7 +3336,7 @@ function setAgent(open, focusInput=true) {
   const people=[{id:'alex',photo:0,name:'Alex',course:'COMPSCI 188',task:'Computer Vision Assignment 1',tags:'computer vision coding programming'},{id:'sam',photo:1,name:'Sam',course:'ECON 1',task:'Microeconomics Homework 2',tags:'economics problem set'},{id:'adam',photo:2,name:'Adam',course:'COMPSCI 188',task:'Image Classification Project',tags:'computer vision project coding'},{id:'cathy',photo:3,name:'Cathy',course:'RHETOR 10',task:'Rhetoric Essay 1',tags:'writing essay reading'},{id:'mina',photo:4,name:'Mina',course:'ECON 1',task:'Consumer Choice Reading',tags:'economics reading'}];
   let query='',hostId='alex',roomCourse='',returnPage='Toolbox',discussion=false,cameraStream=null,micStream=null,shareStream=null,mediaEpoch=0,videoOpen=false;
   // Why onerror removes the image: if the server has no photos, the letter underneath stays as the fallback.
-  const face=p=>p.photo===undefined?'':`<img class="person-photo" alt="" src="${E((window.Concentr8?.api||'')+'/api/people-photos/'+p.photo)}" onerror="this.remove()">`;
+  const face=p=>p.id==='you'?(S.state.profile.avatar?`<img class="person-photo" alt="" src="${E(S.state.profile.avatar)}">`:''):p.photo===undefined?'':`<img class="person-photo" alt="" src="${E((window.Concentr8?.api||'')+'/api/people-photos/'+p.photo)}" onerror="this.remove()">`;
   const host=()=>people.find(p=>p.id===hostId)||people[0];
   const here=()=>location.hash.startsWith('#room');
   const norm=text=>text.toLowerCase().replace(/\s+/g,' ').trim();

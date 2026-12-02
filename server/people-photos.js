@@ -9,7 +9,7 @@ function createPeoplePhotos({ env, fetchImpl = fetch, now = Date.now }) {
   let cache = null, loading = null;
 
   async function download() {
-    const search = `https://pixabay.com/api/?key=${encodeURIComponent(env.PIXABAY_API_KEY)}&q=portrait+smile&category=people&image_type=photo&safesearch=true&per_page=${COUNT + 6}`;
+    const search = `https://pixabay.com/api/?key=${encodeURIComponent(env.PIXABAY_API_KEY)}&q=headshot+portrait&category=people&image_type=photo&orientation=horizontal&safesearch=true&per_page=${COUNT + 6}`;
     const found = await (await fetchImpl(search, { signal: AbortSignal.timeout(15000) })).json();
     const images = [];
     for (const hit of (found.hits || [])) {
