@@ -30,10 +30,14 @@ function checkAddress(value) {
 async function fetchFeed(address, fetchImpl) {
   let response, text;
   try {
-    response = await fetchImpl(address, { redirect: 'manual', signal: AbortSignal.timeout(15000),
+    response = await fetchImpl(address, { redirect: 'manual', signal: AbortSignal.timeout(30000),
       headers: { Accept: 'text/calendar' } });
     text = await response.text();
-  } catch (_) { throw error(502, 'The calendar could not be loaded. Try again.'); }
+  } catch (err) {
+    // Why a reason: "could not be loaded" alone does not say whether to retry. Only the error kind is shown, never the address.
+    const kind = err && err.name === 'TimeoutError' ? 'it took too long to answer' : `network error ${(err && err.cause && err.cause.code) || (err && err.name) || 'unknown'}`;
+    throw error(502, `The calendar could not be loaded (${kind}). Try again.`);
+  }
   if (!response.ok) throw error(502, 'The calendar address did not work. Copy it again from your calendar settings.');
   if (text.length > MAX_BYTES || !/^BEGIN:VCALENDAR/m.test(text)) throw error(502, 'This address is not a calendar.');
   return text;
