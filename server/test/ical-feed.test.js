@@ -74,3 +74,13 @@ test('cancelled events and events outside the range are left out', () => {
     'BEGIN:VEVENT\r\nUID:o\r\nSUMMARY:Later\r\nDTSTART:20270203T180000Z\r\nDTEND:20270203T190000Z\r\nEND:VEVENT';
   assert.deepEqual(list(ics, '2026-12-01T00:00:00Z', '2026-12-31T00:00:00Z'), []);
 });
+
+test('a calendar with many old repeating events still answers quickly (CON-90)', () => {
+  let source = 'BEGIN:VCALENDAR\r\n';
+  for (let i = 0; i < 300; i += 1) source += `BEGIN:VEVENT\r\nUID:r${i}\r\nDTSTART;TZID=Europe/Berlin:20150105T100000\r\nDTEND;TZID=Europe/Berlin:20150105T110000\r\nRRULE:FREQ=WEEKLY\r\nSUMMARY:Lecture ${i}\r\nEND:VEVENT\r\n`;
+  const parsed = parseIcs(source + 'END:VCALENDAR\r\n');
+  const began = Date.now();
+  const events = eventsInRange(parsed, 'f', Date.parse('2026-12-07T00:00:00Z'), Date.parse('2026-12-14T00:00:00Z'), 'UTC');
+  assert.equal(events.length, 300);
+  assert.ok(Date.now() - began < 3000);
+});
