@@ -1,6 +1,6 @@
 // Purpose: the home screen: choose apps to block, start and stop a focus session, next tasks.
 // Called by: Concentr8App.
-// Calls: SessionController, SampleTasks, Tokens (colours and corners), FamilyActivityPicker.
+// Calls: SessionController, TaskStore, Tokens (colours and corners), FamilyActivityPicker.
 //
 // AI-GENERATED: there is no wireframe from Jack for the phone yet. This screen is built only from
 // the tokens in docs/design.md so Jack can redraw it. It shows the "AI generated" label.
@@ -10,7 +10,9 @@ import SwiftUI
 
 struct HomeView: View {
     @StateObject private var session = SessionController()
+    @StateObject private var store = TaskStore()
     @State private var showPicker = false
+    @State private var code = ""
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -30,6 +32,8 @@ struct HomeView: View {
         }
         .background(Tokens.paper.color.ignoresSafeArea())
         .task { await session.askPermission() }
+        .task { await store.load() }
+        .refreshable { await store.load() }
         .familyActivityPicker(isPresented: $showPicker, selection: $session.selection)
     }
 
@@ -59,17 +63,67 @@ struct HomeView: View {
             Text("Next tasks")
                 .font(.headline)
                 .foregroundStyle(Tokens.ink.color)
-            ForEach(SampleTasks.next) { task in
-                HStack {
-                    Text(task.title).foregroundStyle(Tokens.ink.color)
-                    Spacer()
-                    Text("\(task.minutes) min").foregroundStyle(Tokens.muted.color)
-                }
-                .font(.subheadline)
-                Divider().overlay(Tokens.line.color)
+            if store.isLinked {
+                linkedTasks
+            } else {
+                linkForm
+            }
+            if let message = store.message {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(Tokens.danger.color)
             }
         }
         .panel()
+    }
+
+    @ViewBuilder
+    private var linkedTasks: some View {
+        if store.tasks.isEmpty {
+            Text("No open tasks. Add some in the web app.")
+                .font(.subheadline)
+                .foregroundStyle(Tokens.muted.color)
+        }
+        ForEach(store.tasks) { task in
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(task.title).foregroundStyle(Tokens.ink.color)
+                    Spacer()
+                    if let due = task.dueAt {
+                        Text(due.formatted(.dateTime.month(.abbreviated).day()))
+                            .foregroundStyle(Tokens.muted.color)
+                    }
+                }
+                if !task.course.isEmpty {
+                    Text(task.course).font(.caption).foregroundStyle(Tokens.muted.color)
+                }
+            }
+            .font(.subheadline)
+            Divider().overlay(Tokens.line.color)
+        }
+        Button("Unlink this phone") { store.unlink() }
+            .buttonStyle(QuietButtonStyle())
+    }
+
+    private var linkForm: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("In the web app open Profile, then \"Link iPhone app\", and type the code here.")
+                .font(.subheadline)
+                .foregroundStyle(Tokens.muted.color)
+            TextField("Code", text: $code)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+                .padding(12)
+                .overlay(
+                    RoundedRectangle(cornerRadius: Tokens.radiusControl)
+                        .stroke(Tokens.line.color, lineWidth: 1.5)
+                )
+            Button("Link with code") {
+                Task { await store.link(code: code) }
+            }
+            .buttonStyle(MainButtonStyle())
+            .disabled(code.count < 8)
+        }
     }
 
     private func timeText(_ seconds: TimeInterval) -> String {
