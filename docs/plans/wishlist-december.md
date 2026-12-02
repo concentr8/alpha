@@ -96,3 +96,6 @@ never fire in text fields, with Ctrl/Cmd/Alt, or while a dialog is open. This fi
 ## Item 14: No visible "AI generated" notes
 The only visible "AI generated" text (plans and billing) is removed. AI-generated parts keep the `AI-GENERATED:` comment in
 the code (ADR 0054). `.preview-note` stays for real information.
+
+Fix after looking at it on screen: the three call rows were stacked (checkbox above its name, times of different widths).
+They are now one row each, name left and time right, checked in a 266 px wide window.
