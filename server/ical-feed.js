@@ -94,14 +94,26 @@ function parseIcs(source) {
 
 // --- time zones ---
 
+// Why caches: a big calendar asks for the same few time zones thousands of times, and building a formatter is slow.
+const zoneChecks = new Map(), wallFormatters = new Map();
+
 function validZone(zone) {
-  try { new Intl.DateTimeFormat('en', { timeZone: zone }).format(); return zone; } catch (_) { return null; }
+  if (!zoneChecks.has(zone)) {
+    try { new Intl.DateTimeFormat('en', { timeZone: zone }).format(); zoneChecks.set(zone, zone); } catch (_) { zoneChecks.set(zone, null); }
+  }
+  return zoneChecks.get(zone);
+}
+
+function wallFormatter(zone) {
+  if (!wallFormatters.has(zone)) {
+    wallFormatters.set(zone, new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit',
+      day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }));
+  }
+  return wallFormatters.get(zone);
 }
 
 function wallAsUtc(ms, zone) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit',
-    day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
-    .formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  const p = Object.fromEntries(wallFormatter(zone).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
   return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
 }
 
@@ -183,6 +195,12 @@ function startsInRange(event, fromMs, toMs, zone) {
   let steps = 0, made = 0;
   for (const day of repeatDays(start, event.rule)) {
     steps += 1;
+    // Why a cheap check first: repeats long before the range only need counting, and finding their exact moment is slow.
+    if (Date.UTC(day.y, day.m - 1, day.d) < fromMs - 16 * DAY) {
+      if (steps > MAX_STEPS || made >= count) break;
+      made += 1;
+      continue;
+    }
     const ms = at(day);
     if (steps > MAX_STEPS || made >= count || ms >= until || ms > toMs + 2 * DAY) break;
     made += 1;
