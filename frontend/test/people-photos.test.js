@@ -31,3 +31,9 @@ test('clips match the portraits: Adam and Alex do not swap looks, and today in t
   assert.match(html, /adam:'8196810\//);
   assert.match(html, /\.cal-month-grid button\[aria-current=date\]\{background:var\(--ink\);color:var\(--surface\)\}/);
 });
+
+test('classmates in Courses show the profile photo, not a moving clip', () => {
+  const rows = html.match(/classmate-row">[\s\S]{0,400}?<\/span><span>(?:Alex|Sam)<\/span>/g) || [];
+  assert.equal(rows.length, 2);
+  rows.forEach((row) => { assert.match(row, /people\/\w+\.jpg/); assert.doesNotMatch(row, /<video/); });
+});
