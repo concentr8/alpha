@@ -188,6 +188,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/pricing.test.js | Tests: plans and billing placeholder shows the three prices | New |
 | frontend/test/agent-animation.test.js | Tests: the AI panel opening animation and its reduced-motion rule | New |
 | frontend/test/video-room.test.js | Tests: the Room page opens a Jitsi video room with limited permissions | New |
+| frontend/test/shortcuts.test.js | Tests: sidebar shortcut and the shortcuts list | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |
 

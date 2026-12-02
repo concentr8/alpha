@@ -98,7 +98,14 @@
   "$9.99 per month": "$9.99 par mois",
   "$47.99 per month": "$47.99 par mois",
   "Video room": "Salle vidéo",
-  "Leave video": "Quitter la vidéo"
+  "Leave video": "Quitter la vidéo",
+  "Keyboard shortcuts": "Raccourcis clavier",
+  "Collapse or expand the sidebar": "Réduire ou ouvrir la barre latérale",
+  "Show this list": "Afficher cette liste",
+  "Close the AI panel or a dialog": "Fermer le panneau IA ou une fenêtre",
+  "Calendar: day, week, month": "Calendrier : jour, semaine, mois",
+  "Calendar: next, previous": "Calendrier : suivant, précédent",
+  "Report: day, week, quarter, semester, year": "Rapport : jour, semaine, trimestre, semestre, année"
   };
   if (root.I18n) root.I18n.add('fr', entries);
   if (typeof module !== 'undefined') module.exports = entries;
