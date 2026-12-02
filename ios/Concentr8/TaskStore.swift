@@ -29,6 +29,8 @@ final class TaskStore: ObservableObject {
     }
 
     func link(code: String) async {
+        // Why: a double tap sends the one-use code twice; the second answer must not hide the success of the first.
+        guard !isLinked else { return }
         message = nil
         guard let url = URL(string: Self.api + "/api/link-code/redeem") else { return }
         var request = URLRequest(url: url)
@@ -44,6 +46,7 @@ final class TaskStore: ObservableObject {
             }
             Self.saveToken(token)
             isLinked = true
+            message = nil
             await load()
         } catch {
             message = "The Concentr8 server is not reachable. Check your internet and try again."
