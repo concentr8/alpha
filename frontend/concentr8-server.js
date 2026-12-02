@@ -269,20 +269,25 @@
   // A bar chart made of plain divs: one bar per day, the height is the count; no library needed.
   function adminBars(title, days, counts) {
     const max = Math.max(1, ...counts);
-    const bars = counts.map((n, i) => `<span title="${esc(days[i])}: ${n}" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:11px"><span>${n || ''}</span><span style="width:100%;height:${Math.round((n / max) * 56) + 2}px;background:var(--ink);opacity:${n ? 1 : .15}"></span></span>`).join('');
-    return `<h3>${esc(title)} (last ${counts.length} days)</h3><div style="display:flex;gap:3px;align-items:flex-end;height:84px">${bars}</div>`;
+    const total = counts.reduce((a, n) => a + n, 0);
+    const bars = counts.map((n, i) => `<span title="${esc(days[i])}: ${n}" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:11px"><span>${n || ''}</span><span style="width:100%;height:${Math.round((n / max) * 64) + 3}px;background:var(--action);border-radius:3px;opacity:${n ? 1 : .2}"></span></span>`).join('');
+    return `<section class="report-card"><div class="report-split"><strong>${esc(title)}</strong><span>${total} in ${counts.length} days</span></div><div style="display:flex;gap:3px;align-items:flex-end;height:92px">${bars}</div></section>`;
   }
   const adminKinds = (obj) => Object.entries(obj || {}).map(([k, n]) => `${esc(k)}: ${n}`).join(' · ') || 'none yet';
+  // One card per group; each number is a label/value row so it stays readable at phone width.
+  const adminCard = (name, rows) => `<section class="report-card"><strong>${esc(name)}</strong><div style="display:grid;gap:var(--space-2);margin-top:var(--space-3)">${rows.map(([label, value]) => `<div class="report-split" style="margin:0;gap:var(--space-3)"><span>${esc(label)}</span><strong>${value}</strong></div>`).join('')}</div></section>`;
   async function fillAdminPage() {
     const box = document.getElementById('admin-stats');
     if (!box) return;
     const r = await request('/api/admin/stats', 'GET');
     if (!r.ok) { box.innerHTML = `<p>${esc(r.error)}</p>`; return; }
     const d = r.data;
-    const groups = ADMIN_GROUPS.map(([name, rows]) => `<h2>${name}</h2>` + rows.map(([key, label]) => `<p><strong>${label}</strong>: ${adminValue(d[key])}</p>`).join('')).join('');
-    const extra = `<p><strong>Calls by kind</strong>: ${adminKinds(d.callsByKind)}</p><p><strong>Learners with a slot on</strong>: ${adminKinds(d.usersWithSlot)}</p>`;
+    const headline = [['learners', 'Learners'], ['newThisWeek', 'New this week'], ['callsToday', 'Calls today']]
+      .map(([key, label]) => `<div class="report-tile"><div><strong style="font-size:var(--text-xl)">${adminValue(d[key])}</strong><div>${label}</div></div></div>`).join('');
+    const cards = ADMIN_GROUPS.map(([name, rows]) => adminCard(name, rows.map(([key, label]) => [label, adminValue(d[key])]))).join('');
+    const kinds = adminCard('Calls and slots', [['Calls by kind', adminKinds(d.callsByKind)], ['Learners with a slot on', adminKinds(d.usersWithSlot)]]);
     const charts = Array.isArray(d.trendDays) ? adminBars('Sign-ups', d.trendDays, d.signupsPerDay) + adminBars('Calls', d.trendDays, d.callsPerDay) : '';
-    box.innerHTML = charts + groups + extra + '<div id="admin-platforms"></div>';
+    box.innerHTML = `<div class="report-grid"><div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--space-4)">${headline}</div>${charts}${cards}${kinds}<div id="admin-platforms" class="report-wide"></div></div>`;
     fillPlatforms();
   }
   // Every outside service with its purpose, whether the server has it switched on, its cost, and a link to its bill.
@@ -292,7 +297,7 @@
     if (!box) return;
     const r = await request('/api/admin/platforms', 'GET');
     if (!r.ok) { box.innerHTML = `<p>${esc(r.error)}</p>`; return; }
-    box.innerHTML = '<h2>Platforms and costs</h2>' + r.data.platforms.map((p) => `<p><strong>${esc(p.name)}</strong> (${platformState(p)})<br>${esc(p.what)}<br>Cost: ${p.cost === null ? 'not known yet' : esc(p.cost)}<br><a href="${esc(p.billing)}" target="_blank" rel="noopener">Open billing</a></p>`).join('');
+    box.innerHTML = '<h2>Platforms and costs</h2><div class="report-grid" style="margin:0">' + r.data.platforms.map((p) => `<section class="report-card"><strong>${esc(p.name)}</strong> <small>(${platformState(p)})</small><p>${esc(p.what)}</p><div class="report-split" style="margin:0"><span>Cost: ${p.cost === null ? 'not known yet' : esc(p.cost)}</span><a href="${esc(p.billing)}" target="_blank" rel="noopener">Open billing</a></div></section>`).join('') + '</div>';
   }
   function adminPage(heading) {
     return heading + '<div class="profile-detail"><p>Numbers only, no names or phone numbers. TODO: Google Cloud cost needs billing access; the Anthropic and Microsoft invoices arrive by mail.</p><div id="admin-stats"><p>Loading...</p></div></div>';
