@@ -198,6 +198,9 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | server/people-photos.js | Downloads six portrait previews from Pixabay once a day and serves them (Pixabay forbids hotlinking) | New |
 | server/test/people-photos.test.js | Tests: one download a day, no key means no photos | New |
 | frontend/test/people-photos.test.js | Tests: photos in Body Doubling and Room, letter as fallback | New |
+| server/bcourses.js | Reads the owner's courses and upcoming assignments from bCourses and counts the work due in 14 days (ADR 0056) | New |
+| server/test/bcourses.test.js | Tests: course list, workload numbers, no token | New |
+| frontend/test/bcourses-import.test.js | Tests: founders get real courses, others the demo | New |
 | server/test/ical-refresh.test.js | Tests: an old calendar copy is served at once and refreshed in the background | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |

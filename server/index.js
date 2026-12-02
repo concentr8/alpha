@@ -16,6 +16,7 @@ const { createGoogleCalendar } = require('./google-calendar');
 const { createGoogleSignin, settings: googleSigninSettings } = require('./google-signin');
 const { checkCanvas, checkPixabay } = require('./key-checks');
 const { createPeoplePhotos } = require('./people-photos');
+const { createBcourses } = require('./bcourses');
 
 const env = process.env;
 const PORT = Number(env.PORT || 3000);
@@ -371,6 +372,7 @@ async function claudeUnderstand(u, speech) {
 // Same idea as Claude below: the last outcome, with no secret in it, shown in /api/health (server/key-checks.js).
 const keyStatus = { bcourses: null, pixabay: null };
 const peoplePhotos = createPeoplePhotos({ env });
+const bcourses = createBcourses({ env });
 async function runKeyChecks() {
   keyStatus.bcourses = await checkCanvas(env);
   keyStatus.pixabay = await checkPixabay(env);
@@ -1483,6 +1485,10 @@ async function route(req, res) {
     if (p === '/api/admin/stats' && m === 'GET') {
       if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can see this.');
       return send(res, 200, adminStats());
+    }
+    if (p === '/api/bcourses/courses' && m === 'GET') {
+      if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can use bCourses for now.');
+      return send(res, 200, { courses: await bcourses.courses() });
     }
     if (p === '/api/me' && m === 'GET') {
       return send(res, 200, { id: u.id, isAdmin: isAdmin(u), email: u.email || null, name: u.googleName || null, phoneNumber: phoneOf(u), callTime: u.callTime, callSlots: publicSlots(u), timezone: u.timezone, paused: u.paused });

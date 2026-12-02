@@ -128,3 +128,7 @@ background (at most one refresh per calendar at a time). Only the very first loa
 ## Item 19: People photos (CON-75)
 Body Doubling and the Room show a portrait photo instead of a letter. The server downloads six small Pixabay previews
 once a day and serves them itself (Pixabay does not allow hotlinking). If there is no photo, the letter stays.
+
+## Item 20: bCourses courses and analysis (CON-72)
+The Canvas import dialog shows the founder's real bCourses courses with the next assignment and how much is due in 14 days
+(ADR 0056). Everyone else sees the demo import. TODO: import for all students needs a school-approved Canvas app.
