@@ -195,6 +195,9 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/app-icons.test.js | Tests: block list letter badges, no logo requests | New |
 | frontend/test/ical-calendar-list.test.js | Tests: iCal calendars are on the visible-calendars list, events may load for 70 s | New |
 | server/test/admin-stats.test.js | Tests: only ADMIN_EMAILS may read /api/admin/stats, counts only | New |
+| server/people-photos.js | Downloads six portrait previews from Pixabay once a day and serves them (Pixabay forbids hotlinking) | New |
+| server/test/people-photos.test.js | Tests: one download a day, no key means no photos | New |
+| frontend/test/people-photos.test.js | Tests: photos in Body Doubling and Room, letter as fallback | New |
 | server/test/ical-refresh.test.js | Tests: an old calendar copy is served at once and refreshed in the background | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |
