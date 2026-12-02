@@ -282,7 +282,17 @@
     const groups = ADMIN_GROUPS.map(([name, rows]) => `<h2>${name}</h2>` + rows.map(([key, label]) => `<p><strong>${label}</strong>: ${adminValue(d[key])}</p>`).join('')).join('');
     const extra = `<p><strong>Calls by kind</strong>: ${adminKinds(d.callsByKind)}</p><p><strong>Learners with a slot on</strong>: ${adminKinds(d.usersWithSlot)}</p>`;
     const charts = Array.isArray(d.trendDays) ? adminBars('Sign-ups', d.trendDays, d.signupsPerDay) + adminBars('Calls', d.trendDays, d.callsPerDay) : '';
-    box.innerHTML = charts + groups + extra;
+    box.innerHTML = charts + groups + extra + '<div id="admin-platforms"></div>';
+    fillPlatforms();
+  }
+  // Every outside service with its purpose, whether the server has it switched on, its cost, and a link to its bill.
+  const platformState = (p) => (p.configured === null ? 'no setting needed' : p.configured ? 'set up' : 'not set up');
+  async function fillPlatforms() {
+    const box = document.getElementById('admin-platforms');
+    if (!box) return;
+    const r = await request('/api/admin/platforms', 'GET');
+    if (!r.ok) { box.innerHTML = `<p>${esc(r.error)}</p>`; return; }
+    box.innerHTML = '<h2>Platforms and costs</h2>' + r.data.platforms.map((p) => `<p><strong>${esc(p.name)}</strong> (${platformState(p)})<br>${esc(p.what)}<br>Cost: ${p.cost === null ? 'not known yet' : esc(p.cost)}<br><a href="${esc(p.billing)}" target="_blank" rel="noopener">Open billing</a></p>`).join('');
   }
   function adminPage(heading) {
     return heading + '<div class="profile-detail"><p>Numbers only, no names or phone numbers. TODO: Google Cloud cost needs billing access; the Anthropic and Microsoft invoices arrive by mail.</p><div id="admin-stats"><p>Loading...</p></div></div>';

@@ -53,3 +53,12 @@ test('the admin numbers include a 14-day trend and how calls ended, still withou
   assert.equal(body.callsByKind.morning, 1);
   assert.doesNotMatch(JSON.stringify(body), /@|\+1/);
 });
+
+test('platforms are for founders only', async () => {
+  data.users.owner.email = 'student@example.com';
+  assert.equal((await fetch(`${base}/api/admin/platforms`, { headers: { Authorization: 'Bearer owner-key' } })).status, 403);
+  data.users.owner.email = 'founder@example.com';
+  const res = await fetch(`${base}/api/admin/platforms`, { headers: { Authorization: 'Bearer owner-key' } });
+  assert.equal(res.status, 200);
+  assert.ok((await res.json()).platforms.length > 5);
+});

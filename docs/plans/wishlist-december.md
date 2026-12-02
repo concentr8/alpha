@@ -150,3 +150,9 @@ The AI panel now fades out (0.18 s) when closed, like it fades in. No animation 
 Admin now groups numbers into People, Phone calls, Tasks and Cost, adds plan rate, median time to a plan, failed calls, paused
 learners, sync users, open tasks, and two 14-day bar charts (sign-ups, calls). Counts only. Cost stays "not measured yet".
 The Block App tile icon is a circle with a slash instead of the old box.
+
+## Item 26: Platforms and costs on the Admin page
+Admin ends with "Platforms and costs": every outside service (Azure, Anthropic, Cartesia, Telnyx, ElevenLabs, Twilio, Google,
+bCourses, GitHub, Joker, Jitsi, Linear, AWS closed) with its purpose, whether the server has it set up, the cost known so far
+(from invoices in the founder's mail; unknown stays "not known yet") and a link to the bill. Source: server/platforms.js.
+TODO: read the real amounts (Azure months after October, Joker invoice PDF, Cartesia, Telnyx) and replace the text.

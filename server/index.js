@@ -17,6 +17,7 @@ const { createGoogleSignin, settings: googleSigninSettings } = require('./google
 const { checkCanvas, checkPixabay } = require('./key-checks');
 const { createBcourses } = require('./bcourses');
 const { createDownloads } = require('./downloads');
+const { platforms } = require('./platforms');
 
 const env = process.env;
 const PORT = Number(env.PORT || 3000);
@@ -1512,6 +1513,10 @@ async function route(req, res) {
     if (p === '/api/admin/stats' && m === 'GET') {
       if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can see this.');
       return send(res, 200, { ...adminStats(), downloads: await downloads.count() });
+    }
+    if (p === '/api/admin/platforms' && m === 'GET') {
+      if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can see this.');
+      return send(res, 200, { platforms: platforms(env) });
     }
     if (p === '/api/bcourses/courses' && m === 'GET') {
       if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can use bCourses for now.');
