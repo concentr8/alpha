@@ -13,5 +13,5 @@ test('only founders ask the server for bCourses, everyone else sees the demo', (
 });
 
 test('each course shows how much is due in 14 days', () => {
-  assert.match(html, /due in 14 days, \$\{c\.points\} points/);
+  assert.match(html, /due in 14 days · \$\{c\.points\} points/);
 });
