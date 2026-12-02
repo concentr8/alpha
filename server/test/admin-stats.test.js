@@ -42,3 +42,14 @@ test('/api/me tells the app whether to show the admin page', async () => {
   const me = await (await fetch(`${base}/api/me`, { headers: { Authorization: 'Bearer owner-key' } })).json();
   assert.equal(me.isAdmin, true);
 });
+
+test('the admin numbers include a 14-day trend and how calls ended, still without names', async () => {
+  data.users.owner.email = 'founder@example.com';
+  data.users.learner1 = { id: 'learner1', createdAt: new Date().toISOString(), tasks: [], callLog: [{ at: new Date().toISOString(), kind: 'morning', outcome: 'committed', committedAt: new Date().toISOString() }] };
+  const body = await (await stats()).json();
+  assert.equal(body.trendDays.length, 14);
+  assert.equal(body.callsPerDay.at(-1), 1);
+  assert.equal(body.commitRatePercent, 100);
+  assert.equal(body.callsByKind.morning, 1);
+  assert.doesNotMatch(JSON.stringify(body), /@|\+1/);
+});
