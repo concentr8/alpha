@@ -91,7 +91,6 @@
   "Plans": "Offres",
   "Billing": "Facturation",
   "You are on the Free plan. Paying and invoices are not connected yet.": "Tu es sur l'offre Free. Le paiement et les factures ne sont pas encore connectés.",
-  "AI generated: plans and billing are a placeholder.": "Généré par IA : offres et facturation sont un espace réservé.",
   "Report history, bCourses sync, video rooms and team overview.": "Historique des rapports, synchro bCourses, salles vidéo et vue d'équipe.",
   "Everything in Free.": "Tout Free.",
   "Everything in Plus.": "Tout Plus.",
