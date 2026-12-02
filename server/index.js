@@ -17,6 +17,7 @@ const { createGoogleSignin, settings: googleSigninSettings } = require('./google
 const { checkCanvas, checkPixabay } = require('./key-checks');
 const { createBcourses } = require('./bcourses');
 const { createDownloads } = require('./downloads');
+const { createCourseDirectory, termFor, cleanTerm } = require('./course-directory');
 const { platforms } = require('./platforms');
 const flows = require('./flows');
 
@@ -47,6 +48,7 @@ function newUser(id, fields = {}) {
     callTime: '08:00',
     timezone: DEFAULT_TZ,
     tasks: [],
+    courses: [], // courses the student follows in the shared directory: [{ code, term }]
     today: { date: null, focusTask: null, startTime: null },
     lastCallAt: null,
     lastCallStatus: null,
@@ -60,7 +62,7 @@ function newUser(id, fields = {}) {
 }
 
 function migrate(raw) {
-  const out = { users: raw.users || {}, guests: raw.guests || {}, publicBase: raw.publicBase || null, global: raw.global || { date: null, calls: 0, signups: 0 } };
+  const out = { users: raw.users || {}, guests: raw.guests || {}, publicBase: raw.publicBase || null, global: raw.global || { date: null, calls: 0, signups: 0 }, courseDirectory: raw.courseDirectory || {} };
   if (!raw.users && (raw.settings || raw.tasks)) {
     // The single-student format of the first version becomes the owner.
     out.users.owner = newUser('owner', {
@@ -602,7 +604,7 @@ async function canvasFromApi() {
   const base = (env.CANVAS_BASE_URL || 'https://bcourses.berkeley.edu').replace(/\/+$/, '');
   const now = Date.now();
   const start = encodeURIComponent(new Date(now - 86_400_000).toISOString());
-  const end = encodeURIComponent(new Date(now + 14 * 86_400_000).toISOString());
+  const end = encodeURIComponent(new Date(now + 45 * 86_400_000).toISOString());
   let url = `${base}/api/v1/planner/items?start_date=${start}&end_date=${end}&per_page=100`;
   const items = [];
   for (let page = 0; url && page < 5; page++) {
@@ -655,8 +657,25 @@ async function canvasFromFeed() {
     }
   }
   const now = Date.now();
-  return tasks.filter((t) => !t.dueAt || (Date.parse(t.dueAt) > now - 86_400_000 && Date.parse(t.dueAt) < now + 14 * 86_400_000));
+  return tasks.filter((t) => !t.dueAt || (Date.parse(t.dueAt) > now - 86_400_000 && Date.parse(t.dueAt) < now + 45 * 86_400_000));
 }
+
+// One Claude call for the course directory. Looking up a website uses Claude's web search; reading a page does not.
+async function askCourseClaude({ prompt, search }) {
+  if (!env.ANTHROPIC_API_KEY) return null;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: claudeModel(), thinking: noThinking(), max_tokens: 2000, messages: [{ role: 'user', content: prompt }],
+      ...(search ? { tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }] } : {}),
+    }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) throw new Error(`Claude answered ${res.status}`);
+  return ((await res.json()).content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+}
+const courseDirectory = createCourseDirectory({ store: data, save, askClaude: askCourseClaude });
 
 /** Only the owner's bCourses is read by the server (from env). Everyone else's app pushes their tasks. */
 async function refreshCanvas(u) {
@@ -1575,9 +1594,29 @@ async function route(req, res) {
       try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
       return send(res, 200, await claudeRelevance(body));
     }
+    if (p === '/api/courses/directory' && m === 'GET') {
+      const entry = courseDirectory.find(url.searchParams.get('code'), url.searchParams.get('term') || termFor(Date.now()));
+      return send(res, 200, { entry });
+    }
+    if (p === '/api/courses/directory' && m === 'POST') {
+      let body;
+      try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
+      const term = cleanTerm(body.term) || termFor(Date.now());
+      const entry = courseDirectory.contribute({ ...body, term });
+      if (!u.courses.some((c) => c.code === entry.code && c.term === entry.term)) u.courses = [...u.courses, { code: entry.code, term: entry.term }].slice(0, 30);
+      save();
+      // Why not awaited: the student's app should not wait for a web search. The next /api/tasks shows what Claude found.
+      void courseDirectory.refresh(entry.code, entry.term).catch((err) => console.error('Course lookup failed:', err.message));
+      return send(res, 200, { entry });
+    }
+    if (p === '/api/courses/directory/refresh' && m === 'POST') {
+      let body;
+      try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
+      return send(res, 200, { entry: await courseDirectory.refresh(body.code, cleanTerm(body.term) || termFor(Date.now()), { force: isAdmin(u) }) });
+    }
     if (p === '/api/tasks' && m === 'GET') {
       await refreshCanvas(u);
-      return send(res, 200, { tasks: u.tasks });
+      return send(res, 200, { tasks: [...u.tasks, ...courseDirectory.tasksFor(u.courses, u.tasks)] });
     }
     if (p === '/api/admin/stats' && m === 'GET') {
       if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can see this.');
@@ -1853,6 +1892,7 @@ if (require.main === module) {
   setInterval(() => void claudeSelfTest(), 12 * 60 * 60 * 1000).unref();
   void runKeyChecks();
   setInterval(() => void runKeyChecks(), 12 * 60 * 60 * 1000).unref();
+  setInterval(() => void courseDirectory.refreshDue().catch((err) => console.error('Course refresh failed:', err.message)), 6 * 60 * 60 * 1000).unref();
 }
 
 module.exports = { runKeyChecks, keyStatus, server, cleanAnswer, openingLine, claudeOpeningLine, greetingFor, claudeSelfTest, claudeStatus, spokenCourse, normalizePhone, schedulerTick, data };

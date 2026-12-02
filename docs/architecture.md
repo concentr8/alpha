@@ -93,6 +93,10 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | .github/workflows/app-beta.yml | Builds Mac, Windows, Linux apps on every merge and publishes a beta (Pre-release) | New |
 | .github/workflows/promote-stable.yml | Copies a tested beta into a stable release on the website repo | New |
 | .github/workflows/ios-testflight.yml | Builds the iPhone app on a cloud Mac and uploads it to TestFlight (ADR 0062) | New, needs Apple secrets |
+| server/course-directory.js | Shared course directory per term: website, assignments, Claude web lookup, next-term website guess, daily refresh (ADR 0063) | New |
+| server/test/course-directory.test.js, course-directory-api.test.js | Tests: directory logic and routes | New |
+| frontend/concentr8-courses.js | Registers the student's courses in the directory and pulls its assignments into the To Do list | New |
+| frontend/test/courses-sync.test.js | Tests: course codes, terms, new tasks only once | New |
 | scripts/count-strings.js | Counts the English texts in the app (step 0 of docs/plans/languages.md); reads only, changes nothing | New |
 | frontend/concentr8-server.js | Connects the web app to the server: AI chat (one answer per chat, Quick Start planning), Google sign-in and phone call setup (ADR 0022, 0032, 0036) | New |
 | frontend/chat-history.js | Jack's chat history: stored chats, a new chat reuses an empty one, short chat titles. Pure, no network or storage (ADR 0036) | New |

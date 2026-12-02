@@ -1499,11 +1499,11 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
   <script src="i18n/de.js"></script>
   <script src="i18n/fr.js"></script>
   <script src="i18n/es.js"></script>
-  <script src="concentr8-demo.js?v=20261202"></script>
-  <script src="concentr8-server.js?v=20261202"></script>
-<script src="concentr8-blocker.js?v=20261202"></script>
-  <script src="chat-history.js?v=20261202"></script>
-  <script src="chat-scroll.js?v=20261202"></script>
+  <script src="concentr8-demo.js?v=20261203"></script>
+  <script src="concentr8-server.js?v=20261203"></script>
+<script src="concentr8-blocker.js?v=20261203"></script>
+  <script src="chat-history.js?v=20261203"></script>
+  <script src="chat-scroll.js?v=20261203"></script>
   <script data-source="app-state.js">
 /* One local record shared by Home and the agent on every page. */
 (() => {
@@ -1784,16 +1784,16 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
       const reply=await fetch(link.url+'/api/bcourses/courses',{headers:{Authorization:'Bearer '+link.token}});
       if(!reply.ok)return null;
       const seen=new Set();
-      const list=(await reply.json()).courses.filter(c=>{const key=String(c.name).trim();if(seen.has(key))return false;seen.add(key);return true;}).map(c=>({id:c.id,name:c.name,assignment:c.assignment||'',offset:c.due?Math.max(0,Math.round((Date.parse(c.due)-Date.now())/864e5)):null,dueSoon:c.dueSoon,points:c.points,skip:/welcome|training/i.test(c.name)}));
+      const list=(await reply.json()).courses.filter(c=>{const key=String(c.name).trim();if(seen.has(key))return false;seen.add(key);return true;}).map(c=>({id:c.id,name:c.name,items:(c.assignments||[]).map(a=>({title:a.title,offset:Math.max(0,Math.round((Date.parse(a.dueAt)-Date.now())/864e5))})),assignment:c.assignment||'',offset:c.due?Math.max(0,Math.round((Date.parse(c.due)-Date.now())/864e5)):null,dueSoon:c.dueSoon,points:c.points,skip:/welcome|training/i.test(c.name)}));
       // Why this order: what is due first comes first, then the courses without a deadline in A to Z.
       return list.sort((a,b)=>(a.offset===null)-(b.offset===null)||(a.offset??0)-(b.offset??0)||a.name.localeCompare(b.name));
     }catch(_){return null;}
   }
   async function canvasPreview(){
     const real=await bcoursesList(),list=real||demoCourses,kind=real?'bcourses':'canvas-demo';
-    const d=open('Import from Canvas',`<button class="text-back" type="button" data-canvas-back>${icon(paths.back)}Back</button><div class="preview-note">${real?'bCourses · your real courses':'Demo data · Canvas is not connected'}</div><form class="product-form"><div class="import-list">${list.map(c=>`<label class="import-card"><input type="checkbox" name="import" value="${esc(c.id)}" ${c.skip?'':'checked'}><span class="import-card-body"><strong>${esc(c.name)}</strong><span class="import-card-meta">${c.assignment?`Next: ${esc(c.assignment)} · ${datePlus(c.offset)}`:'No upcoming assignment'}</span>${c.dueSoon?`<span class="import-card-badge">${c.dueSoon} due in 14 days · ${c.points} points</span>`:''}</span></label>`).join('')||'<p class="detail-empty">No courses found.</p>'}</div><div class="dialog-actions"><button class="wire-button solid" type="submit">${real?'Import':'Import demo'}</button></div></form>`);
+    const d=open('Import from Canvas',`<button class="text-back" type="button" data-canvas-back>${icon(paths.back)}Back</button><div class="preview-note">${real?'bCourses · your real courses':'Demo data · Canvas is not connected'}</div><form class="product-form"><div class="import-list">${list.map(c=>`<label class="import-card"><input type="checkbox" name="import" value="${esc(c.id)}" ${c.skip?'':'checked'}><span class="import-card-body"><strong>${esc(c.name)}</strong><span class="import-card-meta">${c.assignment?`Next: ${esc(c.assignment)} · ${datePlus(c.offset)}${c.items&&c.items.length>1?` · ${c.items.length} assignments`:''}`:'No upcoming assignment'}</span>${c.dueSoon?`<span class="import-card-badge">${c.dueSoon} due in 14 days · ${c.points} points</span>`:''}</span></label>`).join('')||'<p class="detail-empty">No courses found.</p>'}</div><div class="dialog-actions"><button class="wire-button solid" type="submit">${real?'Import':'Import demo'}</button></div></form>`);
     d.querySelector('[data-canvas-back]').onclick=canvasConnect;
-    d.querySelector('form').onsubmit=event=>{event.preventDefault();const ids=[...d.querySelectorAll('[name="import"]:checked')].map(i=>i.value);S.change(s=>{list.filter(c=>ids.includes(c.id)).forEach(c=>{if(!s.courses.some(x=>x.name===c.name))s.courses.push({id:c.id,name:c.name,why:'',source:real?'bcourses':'demo'});if(!c.assignment)return;const sourceKey=kind+':'+c.id;let task=s.tasks.find(t=>t.source===sourceKey);if(!task){task={id:S.uid(),title:c.assignment,course:c.name,done:false,steps:stepsFor(c.assignment),source:sourceKey};s.tasks.push(task);}const eventId='deadline-'+task.id;const deadline={id:eventId,title:task.title,taskId:task.id,kind:'deadline',start:datePlus(c.offset)+'T17:00',end:datePlus(c.offset)+'T17:00',allDay:false,notes:real?'bCourses import':'Canvas demo import'};const existing=s.calendarEvents.find(e=>e.id===eventId);if(existing)Object.assign(existing,deadline);else s.calendarEvents.push(deadline);if(!s.canvas.imported.includes(sourceKey))s.canvas.imported.push(sourceKey);});},'courses');d.close();announce(real?'bCourses assignments added to Calendar.':'Demo assignments added to Calendar.');};
+    d.querySelector('form').onsubmit=event=>{event.preventDefault();const ids=[...d.querySelectorAll('[name="import"]:checked')].map(i=>i.value);S.change(s=>{list.filter(c=>ids.includes(c.id)).forEach(c=>{if(!s.courses.some(x=>x.name===c.name))s.courses.push({id:c.id,name:c.name,why:'',source:real?'bcourses':'demo'});const items=c.items&&c.items.length?c.items:c.assignment?[{title:c.assignment,offset:c.offset}]:[];items.forEach((item,index)=>{const sourceKey=kind+':'+c.id+(index?':'+index:'');let task=s.tasks.find(t=>t.source===sourceKey);if(!task){task={id:S.uid(),title:item.title,course:c.name,done:false,steps:stepsFor(item.title),source:sourceKey};s.tasks.push(task);}const eventId='deadline-'+task.id;const deadline={id:eventId,title:task.title,taskId:task.id,kind:'deadline',start:datePlus(item.offset)+'T17:00',end:datePlus(item.offset)+'T17:00',allDay:false,notes:real?'bCourses import':'Canvas demo import'};const existing=s.calendarEvents.find(e=>e.id===eventId);if(existing)Object.assign(existing,deadline);else s.calendarEvents.push(deadline);if(!s.canvas.imported.includes(sourceKey))s.canvas.imported.push(sourceKey);});});},'courses');d.close();announce(real?'bCourses assignments added to Calendar.':'Demo assignments added to Calendar.');};
   }
   window.Product={S,esc,icon,paths,tools,tool,currentTask,context,go,today,datePlus,due,dateLabel,recommend,chosen,ensureTask,stepsFor,ensureSteps,open,closeModal,taskEditor,social,Sound,canvasConnect};
 })();
@@ -2233,7 +2233,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 })();
 
 </script>
-  <script src="calendar-tools.js?v=20261202"></script>
+  <script src="calendar-tools.js?v=20261203"></script>
   <script data-source="calendar.js">
 (() => {
   const store=window.Articul8;
@@ -2687,12 +2687,13 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 })();
 
 </script>
-  <script src="concentr8-google-calendar.js?v=20261202"></script>
-<script src="concentr8-signin.js?v=20261202"></script>
-<script src="concentr8-sync.js?v=20261202"></script>
-<script src="concentr8-flow.js?v=20261202"></script>
-<script src="onboarding.js?v=20261202"></script>
-<script src="task-placement.js?v=20261202"></script>
+  <script src="concentr8-google-calendar.js?v=20261203"></script>
+<script src="concentr8-signin.js?v=20261203"></script>
+<script src="concentr8-sync.js?v=20261203"></script>
+<script src="concentr8-flow.js?v=20261203"></script>
+<script src="concentr8-courses.js?v=20261203"></script>
+<script src="onboarding.js?v=20261203"></script>
+<script src="task-placement.js?v=20261203"></script>
   <script data-source="elevenlabs.js">
 /* Optional ElevenLabs voice through the Concentr8 server. ON by default.
    ?api=http://localhost:8000 uses another address (remembered), ?api=off turns it
@@ -3443,7 +3444,7 @@ function setAgent(open, focusInput=true) {
 })();
 
 </script>
-<script src="home-next.js?v=20261202"></script>
+<script src="home-next.js?v=20261203"></script>
   <script data-source="pages.js">
 (() => {
   const content=document.getElementById('page-content'),app=document.querySelector('.app'),home=document.querySelector('.workspace');
