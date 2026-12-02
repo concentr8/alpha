@@ -82,3 +82,9 @@ never change a task that does not exist. Same pattern as the other chat buttons 
 
 ## Item 11: AI panel opens with an animation
 The AI panel fades and grows in from the round AI button (0.2 s). Nothing moves for people who chose "less motion".
+
+## Item 12: Video rooms
+The Room page has a "Video room" button. It swaps the grid of people for a Jitsi call in an iframe (meet.jit.si), so
+video never passes through Concentr8 and no new dependency is needed. The room name is `Concentr8-<host>`. Camera,
+microphone and screen sharing are the only permissions the frame gets. Jitsi is a third party: it must be named in the
+privacy policy (Item 14). TODO: private room names per group once teams exist.

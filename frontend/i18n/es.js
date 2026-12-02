@@ -96,7 +96,9 @@
   "Everything in Free.": "Todo lo de Free.",
   "Everything in Plus.": "Todo lo de Plus.",
   "$9.99 per month": "$9.99 al mes",
-  "$47.99 per month": "$47.99 al mes"
+  "$47.99 per month": "$47.99 al mes",
+  "Video room": "Sala de vídeo",
+  "Leave video": "Salir del vídeo"
   };
   if (root.I18n) root.I18n.add('es', entries);
   if (typeof module !== 'undefined') module.exports = entries;
