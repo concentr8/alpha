@@ -184,6 +184,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/chat-scroll.test.js | Regression tests for layout-aware scrolling, resize, hidden views and cleanup using fake frames and observers; included in server npm test | Restored |
 | frontend/test/boot.test.js | Tests: the loading screen is in the page, hides itself, respects reduced motion | New |
 | frontend/test/theme.test.js | Tests: night mode and high contrast exist, are saved in settings, applied before first paint | New |
+| frontend/test/call-slots.test.js | Tests: the phone call page offers three calls and sends callSlots | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |
 

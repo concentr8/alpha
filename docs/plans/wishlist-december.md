@@ -63,3 +63,8 @@ The "Favorites" button and the star on every tool card are gone, so Suggested to
 Settings has a new "Appearance" choice: Light, Night, High contrast. It only swaps the colour names in `:root`
 (`html[data-theme=...]`), so no component changes. The choice is saved in `settings.theme` and mirrored in localStorage
 so the page does not flash light before the saved state loads.
+
+## Item 8: Three calls in Settings
+Profile > Phone call now shows a morning, a midday and a night call, each with its own time and switch. The server already
+stored three slots (`callSlots`); the form only sends them. Morning is on by default, the other two start off. Saving needs
+at least one call switched on.
