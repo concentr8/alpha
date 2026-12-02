@@ -1603,6 +1603,7 @@ async function route(req, res) {
       try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
       const term = cleanTerm(body.term) || termFor(Date.now());
       const entry = courseDirectory.contribute({ ...body, term });
+      u.courses = u.courses || []; // students created before the directory have no list yet
       if (!u.courses.some((c) => c.code === entry.code && c.term === entry.term)) u.courses = [...u.courses, { code: entry.code, term: entry.term }].slice(0, 30);
       save();
       // Why not awaited: the student's app should not wait for a web search. The next /api/tasks shows what Claude found.
