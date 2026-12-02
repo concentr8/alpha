@@ -1,0 +1,68 @@
+# Purpose: builds the iPhone app on a cloud Mac and uploads it to TestFlight (plan: docs/plans/ios-testflight.md).
+# Called by: GitHub, on pushes to main that touch ios/, or by hand.
+# Calls: ios/project.yml (XcodeGen), xcodebuild, the App Store Connect API with Jonas's secrets.
+name: iOS TestFlight
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios-testflight.yml']
+  workflow_dispatch:
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets exist
+        env:
+          KEY: ${{ secrets.APPSTORE_KEY_P8 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # Fail early with a plain message instead of a long signing error.
+          if [ -z "$KEY" ] || [ -z "$TEAM" ]; then echo "Add the App Store Connect secrets first (docs/plans/ios-testflight.md)."; exit 1; fi
+
+      - name: Generate the Xcode project
+        run: brew install xcodegen && cd ios && xcodegen generate
+
+      - name: Write the API key to disk
+        env:
+          KEY: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "$KEY" > "$RUNNER_TEMP/keys/AuthKey.p8"
+
+      - name: Archive
+        working-directory: ios
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: |
+          xcodebuild archive -project Concentr8.xcodeproj -scheme Concentr8 -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Concentr8.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+
+      - name: Export and upload to TestFlight
+        working-directory: ios
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: |
+          # destination "upload" sends the build straight to App Store Connect, so no separate upload tool is needed.
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Concentr8.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
