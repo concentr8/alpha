@@ -200,6 +200,10 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | server/bcourses.js | Reads the owner's courses and upcoming assignments from bCourses and counts the work due in 14 days (ADR 0056) | New |
 | server/test/bcourses.test.js | Tests: course list, workload numbers, no token | New |
 | frontend/test/bcourses-import.test.js | Tests: founders get real courses, others the demo | New |
+| frontend/concentr8-flow.js | Sends finished sessions (signed in, switchable) and shows "Your flow" on the Toolbox with Start now and Schedule (ADR 0058) | New |
+| frontend/test/flow.test.js | Tests: signed-in only, no task names, card and switch exist | New |
+| server/flows.js | Cleans study events and suggests a flow from what helped this student | New |
+| server/test/flows.test.js | Tests: cleaning, cap, default flow, learning, routes | New |
 | frontend/concentr8-sync.js | Optional sync of the student's data between devices (last write wins); off until switched on in Settings (ADR 0057) | New |
 | frontend/test/sync.test.js | Tests: off by default, no picture uploaded, Settings switch with DE/FR/ES texts | New |
 | server/test/sync.test.js | Tests: save, load and delete of the sync copy | New |

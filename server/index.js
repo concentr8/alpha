@@ -18,6 +18,7 @@ const { checkCanvas, checkPixabay } = require('./key-checks');
 const { createBcourses } = require('./bcourses');
 const { createDownloads } = require('./downloads');
 const { platforms } = require('./platforms');
+const flows = require('./flows');
 
 const env = process.env;
 const PORT = Number(env.PORT || 3000);
@@ -778,6 +779,10 @@ function adminDetails(users, logs, now) {
     withOpenTasks: openTasks.filter((n) => n > 0).length,
     openTasksTotal: openTasks.reduce((a, b) => a + b, 0),
     callsFailedRecent: logs.filter((e) => e.outcome === 'failed').length,
+    withStudyData: users.filter((u) => Array.isArray(u.studyEvents) && u.studyEvents.length).length,
+    studySessionsTotal: users.reduce((n, u) => n + (Array.isArray(u.studyEvents) ? u.studyEvents.length : 0), 0),
+    // Anonymous list of every switched-on call time (no names): shows where unexpected calls like 10:00 come from.
+    callTimesOn: users.flatMap((u) => Object.entries(u.callSlots || {}).filter(([, slot]) => slot && slot.enabled).map(([kind, slot]) => `${kind} ${slot.time} ${u.timezone || ''}`.trim())),
   };
 }
 
@@ -1536,6 +1541,21 @@ async function route(req, res) {
       delete u.sync;
       save();
       return send(res, 200, { ok: true });
+    }
+    if (p === '/api/study-events' && m === 'POST') {
+      let body;
+      try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
+      u.studyEvents = flows.addEvents(u.studyEvents, body.events);
+      save();
+      return send(res, 200, { ok: true, stored: u.studyEvents.length });
+    }
+    if (p === '/api/study-events' && m === 'DELETE') {
+      delete u.studyEvents;
+      save();
+      return send(res, 200, { ok: true });
+    }
+    if (p === '/api/flow' && m === 'GET') {
+      return send(res, 200, flows.suggestFlow(u.studyEvents));
     }
     if (p === '/api/me' && m === 'GET') {
       return send(res, 200, { id: u.id, isAdmin: isAdmin(u), email: u.email || null, name: u.googleName || null, phoneNumber: phoneOf(u), callTime: u.callTime, callSlots: publicSlots(u), timezone: u.timezone, paused: u.paused });
