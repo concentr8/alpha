@@ -84,6 +84,8 @@
   "High contrast": "Hoher Kontrast",
   "Morning call": "Morgenanruf",
   "Midday call": "Mittagsanruf",
+  "Sync my data between my devices": "Meine Daten zwischen meinen Geräten synchronisieren",
+  "When on, a copy of your tasks, courses and calendar is stored on our server. Turning it off deletes that copy.": "Wenn aktiv, liegt eine Kopie deiner Aufgaben, Kurse und deines Kalenders auf unserem Server. Beim Ausschalten wird diese Kopie gelöscht.",
   "Night call": "Nachtanruf",
   "Up to three daily calls to plan your next task. Time zone:": "Bis zu drei Anrufe pro Tag, um deine nächste Aufgabe zu planen. Zeitzone:",
   "Pick a time for every call you switched on.": "Wähle eine Zeit für jeden eingeschalteten Anruf.",

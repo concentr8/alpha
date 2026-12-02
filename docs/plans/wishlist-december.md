@@ -132,3 +132,6 @@ once a day and serves them itself (Pixabay does not allow hotlinking). If there 
 ## Item 20: bCourses courses and analysis (CON-72)
 The Canvas import dialog shows the founder's real bCourses courses with the next assignment and how much is due in 14 days
 (ADR 0056). Everyone else sees the demo import. TODO: import for all students needs a school-approved Canvas app.
+
+## Item 21: Mac and iPhone sync (CON-81)
+Optional sync (ADR 0057): Settings switch, server stores one copy, newest save wins, copy deleted when switched off.
