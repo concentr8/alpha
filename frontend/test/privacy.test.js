@@ -8,7 +8,7 @@ const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.h
 const page = html.slice(html.indexOf("if(path==='privacy')"), html.indexOf("if(path==='privacy')") + 3000);
 
 test('the policy names the services that receive data', () => {
-  for (const name of ['Claude (Anthropic)', 'Twilio', 'Cartesia', 'Microsoft Azure', 'Google', 'Jitsi']) assert.ok(page.includes(name), name);
+  for (const name of ['Claude (Anthropic)', 'Telnyx', 'Cartesia', 'Microsoft Azure', 'Google', 'Jitsi']) assert.ok(page.includes(name), name);
 });
 test('the policy says what is stored, for how long and how to delete it', () => {
   assert.match(page, /What our server stores/);

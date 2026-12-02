@@ -102,7 +102,7 @@ They are now one row each, name left and time right, checked in a 266 px wide wi
 
 ## Item 15: Privacy policy
 Profile > Privacy policy now has five short sections: what stays on the device, what the server stores, who else sees data
-(Anthropic, Twilio, Cartesia, Azure, Google, Jitsi), what we do not do, and the student's choices. TODO: a public copy on
+(Anthropic, Cartesia, Telnyx, Azure, Google, Jitsi), what we do not do, and the student's choices. TODO: a public copy on
 concentr8.me (needed for Google brand verification), and German/French/Spanish texts for the long paragraphs; a lawyer should
 read it before the public beta.
 
