@@ -174,13 +174,18 @@ function createGoogleCalendar({ env, users, save, authenticate, send,
   }
   // Private iCal addresses (CON-90): no Google permission, so no warning screen for students.
   const feedCache = new Map();
-  const MAX_FEEDS = 3, FEED_CACHE_MS = 5 * 60000;
+  const MAX_FEEDS = 3, FEED_CACHE_MS = 15 * 60000; // big calendars take many seconds to download, so they are kept longer
   async function loadFeed(user, config, feed) {
     const key = `${user.id}:${feed.id}`, cached = feedCache.get(key);
     if (cached && cached.expires > now()) return cached.parsed;
-    const parsed = ical.parseIcs(await ical.fetchFeed(decrypt(feed.address, user.id, config.key), fetchImpl));
-    feedCache.set(key, { parsed, expires: now() + FEED_CACHE_MS });
-    return parsed;
+    try {
+      const parsed = ical.parseIcs(await ical.fetchFeed(decrypt(feed.address, user.id, config.key), fetchImpl));
+      feedCache.set(key, { parsed, expires: now() + FEED_CACHE_MS });
+      return parsed;
+    } catch (err) {
+      if (cached) return cached.parsed; // an old copy is better than an empty calendar when the provider is slow
+      throw err;
+    }
   }
   async function feedEvents(user, config, from, to, zone) {
     const lists = await Promise.all((user.icalFeeds || []).map(async feed =>
@@ -318,6 +323,7 @@ function createGoogleCalendar({ env, users, save, authenticate, send,
         const feed = { id: random().slice(0, 12), name: String(parsed.name || 'Calendar').slice(0, 100),
           address: encrypt(address, user.id, config.key) };
         user.icalFeeds = [...feeds, feed];
+        feedCache.set(`${user.id}:${feed.id}`, { parsed, expires: now() + FEED_CACHE_MS }); // the first events request needs no second download
         save();
         reply(res, 200, { ok: true, id: feed.id, name: feed.name }); return true;
       }
