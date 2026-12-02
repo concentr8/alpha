@@ -119,16 +119,16 @@
     dialog.innerHTML = '<form class="c8-onboarding" data-onboarding-todo novalidate>'
       + `<div class="c8-step">${t('Step {n} of {total}', { n: 3, total: STEPS })}</div>`
       + `<h1 class="c8-title" id="onboarding-title">${t('What is the one thing you need to get done?')}</h1>`
-      + `<div class="c8-field" style="width:min(100%,var(--content-width))"><input name="todo" autocomplete="off" maxlength="2000" aria-label="${t('Your first to-do')}" aria-describedby="onboarding-todo-error" placeholder="${t('For example: read chapter 4')}"><span class="c8-kbd" aria-hidden="true">${t('Enter')}</span></div>`
-      + `<p class="c8-field-error" id="onboarding-todo-error" role="alert" hidden>${t('Type a to-do first.')}</p>`
-      + `<p class="c8-meta">${t('You can add more later.')}</p></form>`;
+      + `<div class="c8-field" style="width:min(100%,var(--content-width))"><input name="todo" autocomplete="off" maxlength="2000" aria-label="${t('Your first to-do')}" placeholder="${t('For example: read chapter 4')}"><span class="c8-kbd" aria-hidden="true">${t('Enter')}</span></div>`
+      + `<p class="c8-meta">${t('You can add more later.')}</p>`
+      + `<button class="c8-btn c8-btn--quiet" type="button" data-onboarding-skip>${t('Not now')}</button></form>`;
     const form = dialog.querySelector('form');
     const input = form.elements.todo;
     form.onsubmit = (event) => {
       event.preventDefault();
       const text = input.value.trim();
-      const error = dialog.querySelector('#onboarding-todo-error');
-      if (!text) { error.hidden = false; input.parentElement.classList.add('c8-field--error'); input.focus(); return; }
+      // Why Enter on an empty field skips: nobody has to invent a task to get into the app.
+      if (!text) { markDone('firstTodo', 'skipped'); close(); return; }
       // Why local first: the to-do must appear at once, also when the server is slow or down.
       store().addTask(text);
       markDone('firstTodo', 'done');
@@ -138,7 +138,7 @@
       store().send(text);
       if (root.Concentr8 && root.Concentr8.ask) root.Concentr8.ask();
     };
-    input.oninput = () => { dialog.querySelector('#onboarding-todo-error').hidden = true; input.parentElement.classList.remove('c8-field--error'); };
+    form.querySelector('[data-onboarding-skip]').onclick = () => { markDone('firstTodo', 'skipped'); close(); };
     open();
     input.focus();
   }
