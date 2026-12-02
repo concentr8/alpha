@@ -217,6 +217,8 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 /* AI panel opening (CON-69): it grows out of the round AI button. [hidden] is display:none, so the animation starts each time it opens. */
 .agent:not([hidden]){animation:agent-in .2s ease-out;transform-origin:bottom right}
 @keyframes agent-in{from{opacity:0;transform:translateY(12px) scale(.94)}}
+.agent.agent-closing{animation:agent-out .18s ease-in forwards}
+@keyframes agent-out{to{opacity:0;transform:translateY(12px) scale(.94)}}
 @media(prefers-reduced-motion:reduce){.agent:not([hidden]){animation:none}}
 .agent.voice-active .conversation,.agent.voice-active .chat-composer,.agent.voice-active .chat-context{display:none!important}
 .voice-pane{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px 0}
@@ -744,7 +746,9 @@ html:fullscreen .focus-layout .timer-value{font-size:clamp(48px,12dvh,120px)}
 .page-content > .dialog-actions { justify-content:flex-start; margin-bottom:var(--space-5); }
 .sidebar .profile { display:flex; align-items:center; gap:var(--space-3); }
 .sidebar .profile .avatar { width:32px; height:32px; font-size:var(--text-sm); }
-.person-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:inherit}.avatar,.camera-frame{position:relative;overflow:hidden}
+.person-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;border-radius:inherit}.avatar,.camera-frame{position:relative;overflow:hidden}
+/* Room tiles show a calm portrait in the middle, not a video look. */
+.room-person .camera-frame{aspect-ratio:1.25}.room-person .camera-frame .person-photo{position:static;width:auto;height:100%;aspect-ratio:4/5;border-radius:var(--radius-control)}.camera-initial:has(+.person-photo){display:none}
 .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
 .profile-picture { margin:var(--space-3) 0 var(--space-2); }
 .profile-picture .avatar { width:72px; height:72px; font-size:var(--text-xl); }
@@ -2871,6 +2875,7 @@ function announce(message) {
   noticeTimer=setTimeout(()=>{notice.hidden=true;},4200);
 }
 let agentReturnFocus;
+let agentCloseTimer=null;
 function setAgent(open, focusInput=true) {
   if(open&&!document.querySelector('.workspace').hidden){
     if(focusInput)document.querySelector('#main-composer textarea').focus();
@@ -2878,7 +2883,10 @@ function setAgent(open, focusInput=true) {
   }
   if (open && agent.hidden) agentReturnFocus=document.activeElement;
   if (!open) window.dispatchEvent(new CustomEvent('articul8:stop-voice',{detail:{surface:'agent'}}));
-  agent.hidden=!open;
+  /* Why a short wait before hiding: the panel fades out the way it fades in; people who prefer less motion get no animation. */
+  clearTimeout(agentCloseTimer);agent.classList.remove('agent-closing');
+  if(!open&&!agent.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches){agent.classList.add('agent-closing');agentCloseTimer=setTimeout(()=>{agent.hidden=true;agent.classList.remove('agent-closing');},180);}
+  else agent.hidden=!open;
   toggle.setAttribute('aria-expanded',String(open));
   toggle.setAttribute('aria-label',open?'Close Concentr8 Agent':'Open Concentr8 Agent');
   if (open) window.dispatchEvent(new CustomEvent('articul8:agent-open'));
@@ -3339,10 +3347,10 @@ function setAgent(open, focusInput=true) {
 <script data-source="body-rooms.js">
 (() => {
   const S=Articul8,P=Product,T=ToolPages,E=P.esc;
-  const people=[{id:'alex',photo:0,name:'Alex',course:'COMPSCI 188',task:'Computer Vision Assignment 1',tags:'computer vision coding programming'},{id:'sam',photo:1,name:'Sam',course:'ECON 1',task:'Microeconomics Homework 2',tags:'economics problem set'},{id:'adam',photo:2,name:'Adam',course:'COMPSCI 188',task:'Image Classification Project',tags:'computer vision project coding'},{id:'cathy',photo:3,name:'Cathy',course:'RHETOR 10',task:'Rhetoric Essay 1',tags:'writing essay reading'},{id:'mina',photo:4,name:'Mina',course:'ECON 1',task:'Consumer Choice Reading',tags:'economics reading'}];
+  const people=[{id:'alex',name:'Alex',course:'COMPSCI 188',task:'Computer Vision Assignment 1',tags:'computer vision coding programming'},{id:'sam',name:'Sam',course:'ECON 1',task:'Microeconomics Homework 2',tags:'economics problem set'},{id:'adam',name:'Adam',course:'COMPSCI 188',task:'Image Classification Project',tags:'computer vision project coding'},{id:'cathy',name:'Cathy',course:'RHETOR 10',task:'Rhetoric Essay 1',tags:'writing essay reading'},{id:'mina',name:'Mina',course:'ECON 1',task:'Consumer Choice Reading',tags:'economics reading'}];
   let query='',hostId='alex',roomCourse='',returnPage='Toolbox',discussion=false,cameraStream=null,micStream=null,shareStream=null,mediaEpoch=0,videoOpen=false;
   // Why onerror removes the image: if the server has no photos, the letter underneath stays as the fallback.
-  const face=p=>p.id==='you'?(S.state.profile.avatar?`<img class="person-photo" alt="" src="${E(S.state.profile.avatar)}">`:''):p.photo===undefined?'':`<img class="person-photo" alt="" src="${E((window.Concentr8?.api||'')+'/api/people-photos/'+p.photo)}" onerror="this.remove()">`;
+  const face=p=>p.id==='you'?(S.state.profile.avatar?`<img class="person-photo" alt="" src="${E(S.state.profile.avatar)}">`:''):`<img class="person-photo" alt="" src="people/${E(p.id)}.jpg" onerror="this.remove()">`;
   const host=()=>people.find(p=>p.id===hostId)||people[0];
   const here=()=>location.hash.startsWith('#room');
   const norm=text=>text.toLowerCase().replace(/\s+/g,' ').trim();
