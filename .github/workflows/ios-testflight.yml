@@ -31,7 +31,9 @@ jobs:
           KEY: ${{ secrets.APPSTORE_KEY_P8 }}
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s' "$KEY" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          # Why rebuild the file: pasting a .p8 into a secret often loses its line breaks, and Apple then rejects it as an invalid PEM.
+          BODY=$(printf '%s' "$KEY" | sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' | tr -d ' \r\n\t')
+          { echo '-----BEGIN PRIVATE KEY-----'; printf '%s' "$BODY" | fold -w 64; echo; echo '-----END PRIVATE KEY-----'; } > "$RUNNER_TEMP/keys/AuthKey.p8"
 
       - name: Archive
         working-directory: ios
