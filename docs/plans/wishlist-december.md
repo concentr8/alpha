@@ -49,3 +49,8 @@ Left for later: a help overlay that lists all letters.
 ## Item 4: Loading screen (CON-68)
 A quiet screen with the name "Concentr8" and a small moving line shows until the page has loaded, then fades out. If scripts fail
 it hides itself after six seconds. With "reduce motion" the line stands still. The bear logo joins it in item 5 (CON-67).
+
+## Item 5: Bear logo sketches (CON-67)
+30 black-and-white line sketches of a bear whose eyes are an eight lying on its side (20 of them) plus a few variants, in
+`docs/design/bear-sketches/index.html`, and a prompt for an image tool. Jonas picks numbers; the chosen one then goes into the
+loading screen, sidebar, icons and download page (later items).
