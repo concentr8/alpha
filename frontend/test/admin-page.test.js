@@ -28,3 +28,9 @@ test('the admin page groups numbers and draws a sign-up and call trend', () => {
 test('the Block App tile uses a circle with a slash, not the old box icon', () => {
   assert.match(html, /block:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM5\.6 5\.6l12\.8 12\.8'/);
 });
+
+test('the admin page lists every platform with its cost and a billing link', () => {
+  assert.match(js, /\/api\/admin\/platforms/);
+  assert.match(js, /Platforms and costs/);
+  assert.match(js, /Open billing/);
+});

@@ -205,6 +205,8 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | server/test/sync.test.js | Tests: save, load and delete of the sync copy | New |
 | server/downloads.js | Adds up the app downloads from the public GitHub releases for the Admin page; null when unknown | New |
 | server/test/downloads.test.js | Tests: sum, null on failure, one hour cache | New |
+| server/platforms.js | The list of outside services with purpose, set-up flag and known cost, for the Admin page | New |
+| server/test/platforms.test.js | Tests: list complete, no secret value shown, unknown cost stays null | New |
 | server/test/ical-refresh.test.js | Tests: an old calendar copy is served at once and refreshed in the background | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |
