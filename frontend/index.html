@@ -350,6 +350,7 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .cal-month-grid button{height:30px;border:0;background:transparent;border-radius:5px;font:inherit;font-size:13px;cursor:pointer}
 .cal-month-grid button[aria-current=date],.cal-month-grid button[aria-pressed=true],.cal-month-grid button.is-in-range{background:var(--surface-muted)}
 .cal-month-grid button.is-outside{color:var(--muted)}
+.cal-month-grid button[aria-current=date]{background:var(--ink);color:var(--surface)}
 .cal-rail h2{font-size:17px;font-weight:400;margin:18px 0 9px}
 .cal-visibility{display:grid;gap:var(--space-2)}
 .cal-visibility label{display:flex;align-items:center;gap:9px;font-size:15px}
@@ -3352,7 +3353,7 @@ function setAgent(open, focusInput=true) {
   let query='',hostId='alex',roomCourse='',returnPage='Toolbox',discussion=false,cameraStream=null,micStream=null,shareStream=null,mediaEpoch=0,videoOpen=false;
   // Why onerror removes the image: if the server has no photos, the letter underneath stays as the fallback.
   // Short looping study clips from Pexels (free licence), one per person, matched to the name. A clip that cannot load is removed and the portrait stays.
-  const clips={alex:'8196810/8196810-sd_640_360_25fps',sam:'9198206/9198206-sd_640_360_25fps',adam:'7683859/7683859-sd_640_360_30fps',cathy:'8342348/8342348-sd_640_360_25fps',mina:'6929081/6929081-sd_640_360_25fps'};
+  const clips={alex:'9198206/9198206-sd_640_360_25fps',sam:'7683859/7683859-sd_640_360_30fps',adam:'8196810/8196810-sd_640_360_25fps',cathy:'8342348/8342348-sd_640_360_25fps',mina:'6929081/6929081-sd_640_360_25fps'};
   const clip=p=>clips[p.id]?`<video class="person-clip" muted loop autoplay playsinline aria-hidden="true" src="https://videos.pexels.com/video-files/${clips[p.id]}.mp4" onplaying="this.parentNode.classList.add('has-clip')" onerror="this.remove()"></video>`:'';
   const face=p=>p.id==='you'?(S.state.profile.avatar?`<img class="person-photo" alt="" src="${E(S.state.profile.avatar)}">`:''):`<img class="person-photo" alt="" src="people/${E(p.id)}.jpg" onerror="this.remove()">`;
   const host=()=>people.find(p=>p.id===hostId)||people[0];

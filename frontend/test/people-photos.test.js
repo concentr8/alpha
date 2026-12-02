@@ -26,3 +26,8 @@ test('room tiles center the portrait and play a matching study clip, falling bac
   assert.match(html, /onerror="this\.remove\(\)"/);
   assert.match(html, /Pexels \(videos\.pexels\.com\)/);
 });
+
+test('clips match the portraits: Adam and Alex do not swap looks, and today in the mini month is dark', () => {
+  assert.match(html, /adam:'8196810\//);
+  assert.match(html, /\.cal-month-grid button\[aria-current=date\]\{background:var\(--ink\);color:var\(--surface\)\}/);
+});

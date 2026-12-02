@@ -166,3 +166,7 @@ Concentr8 is open. Admin shows counts. ADR 0058. Left: Claude wording, phone-cal
 Found on screen (Jonas's screenshot): the portraits were cut to forehead and hair because the image had no fixed height. They are now centered
 in the tile, face high. In rooms each person also plays a short looping study clip from Pexels (free licence, matched to the name);
 the portrait becomes a small round badge. If a clip cannot load, the portrait stays. Pexels is named in the privacy policy.
+
+## Item 29: Clips match the portraits; today in the small month
+Found live: Alex's clip showed a different-looking person than his portrait. Clips are re-matched. In the small month on the
+Calendar page, today is now dark brown with a light number, so it no longer looks like the selected week.
