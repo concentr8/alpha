@@ -17,6 +17,7 @@ const { createGoogleSignin, settings: googleSigninSettings } = require('./google
 const { checkCanvas, checkPixabay } = require('./key-checks');
 const { createPeoplePhotos } = require('./people-photos');
 const { createBcourses } = require('./bcourses');
+const { createDownloads } = require('./downloads');
 
 const env = process.env;
 const PORT = Number(env.PORT || 3000);
@@ -373,6 +374,7 @@ async function claudeUnderstand(u, speech) {
 const keyStatus = { bcourses: null, pixabay: null };
 const peoplePhotos = createPeoplePhotos({ env });
 const bcourses = createBcourses({ env });
+const downloads = createDownloads({});
 async function runKeyChecks() {
   keyStatus.bcourses = await checkCanvas(env);
   keyStatus.pixabay = await checkPixabay(env);
@@ -1484,7 +1486,7 @@ async function route(req, res) {
     }
     if (p === '/api/admin/stats' && m === 'GET') {
       if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can see this.');
-      return send(res, 200, adminStats());
+      return send(res, 200, { ...adminStats(), downloads: await downloads.count() });
     }
     if (p === '/api/bcourses/courses' && m === 'GET') {
       if (!isAdmin(u)) throw httpError(403, 'Only the Concentr8 founders can use bCourses for now.');

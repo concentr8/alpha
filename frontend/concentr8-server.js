@@ -268,7 +268,7 @@
     box.innerHTML = r.ok ? ADMIN_ROWS.map(([key, label]) => `<p><strong>${label}</strong>: ${adminValue(r.data[key])}</p>`).join('') : `<p>${esc(r.error)}</p>`;
   }
   function adminPage(heading) {
-    return heading + '<div class="profile-detail"><p>Numbers only, no names or phone numbers. TODO: Google Cloud cost and downloads are not connected yet.</p><div id="admin-stats"><p>Loading...</p></div></div>';
+    return heading + '<div class="profile-detail"><p>Numbers only, no names or phone numbers. TODO: Google Cloud cost is not connected yet.</p><div id="admin-stats"><p>Loading...</p></div></div>';
   }
 
   // --- Phone call setup (Profile > Phone call) ---

@@ -135,3 +135,7 @@ The Canvas import dialog shows the founder's real bCourses courses with the next
 
 ## Item 21: Mac and iPhone sync (CON-81)
 Optional sync (ADR 0057): Settings switch, server stores one copy, newest save wins, copy deleted when switched off.
+
+## Item 22: Admin downloads (CON-85)
+The Admin page shows the real number of app downloads (sum of the GitHub release files, cached one hour). TODO: Google Cloud cost
+needs access to the billing data and stays "not measured yet".
