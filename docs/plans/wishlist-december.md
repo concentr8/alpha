@@ -99,3 +99,9 @@ the code (ADR 0054). `.preview-note` stays for real information.
 
 Fix after looking at it on screen: the three call rows were stacked (checkbox above its name, times of different widths).
 They are now one row each, name left and time right, checked in a 266 px wide window.
+
+## Item 15: Privacy policy
+Profile > Privacy policy now has five short sections: what stays on the device, what the server stores, who else sees data
+(Anthropic, Twilio, Cartesia, Azure, Google, Jitsi), what we do not do, and the student's choices. TODO: a public copy on
+concentr8.me (needed for Google brand verification), and German/French/Spanish texts for the long paragraphs; a lawyer should
+read it before the public beta.

@@ -104,7 +104,12 @@
   "Close the AI panel or a dialog": "Cerrar el panel de IA o un cuadro",
   "Calendar: day, week, month": "Calendario: día, semana, mes",
   "Calendar: next, previous": "Calendario: siguiente, anterior",
-  "Report: day, week, quarter, semester, year": "Informe: día, semana, trimestre, semestre, año"
+  "Report: day, week, quarter, semester, year": "Informe: día, semana, trimestre, semestre, año",
+  "What stays on your device": "Lo que se queda en tu dispositivo",
+  "What our server stores": "Lo que guarda nuestro servidor",
+  "Who else sees data": "Quién más ve datos",
+  "What we do not do": "Lo que no hacemos",
+  "Your choices": "Tus opciones"
   };
   if (root.I18n) root.I18n.add('es', entries);
   if (typeof module !== 'undefined') module.exports = entries;
