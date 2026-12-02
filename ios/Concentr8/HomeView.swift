@@ -1,6 +1,6 @@
 // Purpose: the home screen: choose apps to block, start and stop a focus session, next tasks.
 // Called by: Concentr8App.
-// Calls: SessionController, TaskStore, Tokens (colours and corners), FamilyActivityPicker.
+// Calls: SessionController (also asks the server for the shared session), TaskStore, Tokens (colours and corners), FamilyActivityPicker.
 //
 // AI-GENERATED: there is no wireframe from Jack for the phone yet. This screen is built only from
 // the tokens in docs/design.md so Jack can redraw it. It shows the "AI generated" label.
@@ -33,6 +33,13 @@ struct HomeView: View {
         .background(Tokens.paper.color.ignoresSafeArea())
         .task { await session.askPermission() }
         .task { await store.load() }
+        .task {
+            // Why polling: the same simple rule on every device (ADR 0065).
+            while !Task.isCancelled {
+                await session.syncRemote()
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+            }
+        }
         .refreshable { await store.load() }
         .familyActivityPicker(isPresented: $showPicker, selection: $session.selection)
     }

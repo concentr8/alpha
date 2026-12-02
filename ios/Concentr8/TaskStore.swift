@@ -21,7 +21,7 @@ final class TaskStore: ObservableObject {
     @Published var message: String?
 
     // Why a constant: the app talks to one server, the same one as the web and desktop app.
-    private static let api = "https://api.concentr8.me"
+    static let api = "https://api.concentr8.me"
     private static let keychainKey = "app.concentr8.ios.token"
 
     init() {
@@ -98,7 +98,7 @@ final class TaskStore: ObservableObject {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrAccount as String: keychainKey]
     }
 
-    private static func readToken() -> String? {
+    static func readToken() -> String? {
         var q = query()
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
