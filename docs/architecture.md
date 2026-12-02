@@ -183,6 +183,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/chat-history.test.js | VM regression tests for saved chats, drafts, in-flight replies, reset and Quick Start; mocked storage and fetch; included in server npm test | Restored |
 | frontend/test/chat-scroll.test.js | Regression tests for layout-aware scrolling, resize, hidden views and cleanup using fake frames and observers; included in server npm test | Restored |
 | frontend/test/boot.test.js | Tests: the loading screen is in the page, hides itself, respects reduced motion | New |
+| frontend/test/theme.test.js | Tests: night mode and high contrast exist, are saved in settings, applied before first paint | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |
 

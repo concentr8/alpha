@@ -58,3 +58,8 @@ loading screen, sidebar, icons and download page (later items).
 ## Item 6: Toolbox without favorites
 The "Favorites" button and the star on every tool card are gone, so Suggested tools shows only the tools. The stored list
 `tools.favorites` stays in saved data (old saves must still load) but nothing reads it.
+
+## Item 7: Night mode and high contrast
+Settings has a new "Appearance" choice: Light, Night, High contrast. It only swaps the colour names in `:root`
+(`html[data-theme=...]`), so no component changes. The choice is saved in `settings.theme` and mirrored in localStorage
+so the page does not flash light before the saved state loads.
