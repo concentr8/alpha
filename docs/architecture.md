@@ -59,7 +59,9 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | ios/Concentr8Tests/FocusSessionClockTests.swift | Tests for session timing with fixed dates | New, not run yet (no Xcode on the run machine) |
 | ios/Concentr8Tests/AnswerStoreTests.swift | Tests for storing answers in a throw-away storage | New, not run yet (no Xcode on the run machine) |
 | ios/Concentr8/Concentr8App.swift | Entry point of the iPhone app | New |
-| ios/Concentr8/HomeView.swift | Home screen: choose apps to block, start and stop a focus session, next tasks (AI generated) | New |
+| ios/Concentr8/HomeView.swift | Home screen: choose apps to block, start and stop a focus session, link with a code, real next tasks (AI generated) | New |
+| ios/Concentr8/TaskStore.swift | Links the phone with a code (ADR 0064), keeps its token in the Keychain, loads tasks from /api/tasks | New, not compiled locally |
+| server/test/link-code.test.js | Tests: iPhone link code is one-use, expires, gives a phone token | New |
 | ios/Concentr8/SessionController.swift | Screen Time permission, chosen apps, starts and stops the DeviceActivity schedule | New, needs a real iPhone to try |
 | ios/Concentr8/SampleTasks.swift | Sample data for the next-tasks list until the server contract is known | New |
 | ios/Concentr8/Info.plist | App settings (name, version, launch screen) | New |

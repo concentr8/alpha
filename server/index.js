@@ -1066,6 +1066,36 @@ function send(res, status, body, type = 'application/json') {
   res.end(type === 'application/json' ? JSON.stringify(body) : body);
 }
 
+// Linking the iPhone app: the signed-in web app shows a short code, the phone swaps it for its own token (ADR 0064).
+// Why a separate token per phone: signing in on the web app again replaces the main token, which must not log the phone out.
+const linkCodes = new Map(); // code -> { userId, expires }. Memory only: a restart just means "ask for a new code".
+const linkFailures = { count: 0, since: 0 };
+const LINK_CODE_MS = 10 * 60_000, MAX_LINK_FAILURES = 20, MAX_DEVICES = 5;
+const LINK_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I: the code is typed by hand
+function newLinkCode(userId) {
+  for (const [code, v] of linkCodes) if (v.expires < Date.now()) linkCodes.delete(code);
+  const code = Array.from(crypto.randomBytes(8), (b) => LINK_ALPHABET[b % LINK_ALPHABET.length]).join('');
+  linkCodes.set(code, { userId, expires: Date.now() + LINK_CODE_MS });
+  return code;
+}
+function redeemLinkCode(raw) {
+  const now = Date.now();
+  if (now - linkFailures.since > LINK_CODE_MS) Object.assign(linkFailures, { count: 0, since: now });
+  if (linkFailures.count >= MAX_LINK_FAILURES) throw httpError(429, 'Too many wrong codes. Wait a few minutes.');
+  const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const entry = linkCodes.get(code);
+  if (!entry || entry.expires < now || !data.users[entry.userId]) {
+    linkFailures.count += 1;
+    throw httpError(400, 'This code is wrong or has expired. Ask the web app for a new one.');
+  }
+  linkCodes.delete(code); // one use only
+  const user = data.users[entry.userId];
+  const token = crypto.randomBytes(24).toString('hex');
+  user.deviceTokens = [...(user.deviceTokens || []), sha256(token)].slice(-MAX_DEVICES);
+  save();
+  return token;
+}
+
 /** The student a request belongs to: the owner (APP_API_KEY) or someone who signed up (their own token). */
 function userFromRequest(req, url) {
   const header = req.headers.authorization || '';
@@ -1073,7 +1103,7 @@ function userFromRequest(req, url) {
   if (!given) return null;
   if (env.APP_API_KEY && safeEqual(given, env.APP_API_KEY)) return owner();
   const hash = sha256(given);
-  return Object.values(data.users).find((u) => u.tokenHash && safeEqual(u.tokenHash, hash)) || null;
+  return Object.values(data.users).find((u) => (u.tokenHash && safeEqual(u.tokenHash, hash)) || (u.deviceTokens || []).some((h) => safeEqual(h, hash))) || null;
 }
 
 function todayResponse(u) {
@@ -1501,6 +1531,11 @@ async function route(req, res) {
     try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
     return send(res, 200, await guestChat(req, body));
   }
+  if (p === '/api/link-code/redeem' && m === 'POST') {
+    let body;
+    try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
+    return send(res, 200, { ok: true, token: redeemLinkCode(body.code) });
+  }
   if (p === '/api/register' && m === 'POST') {
     const body = JSON.parse((await readBody(req)) || '{}');
     if (!signupsOpen()) throw httpError(403, 'Sign-ups are closed on this server.');
@@ -1593,6 +1628,9 @@ async function route(req, res) {
       let body;
       try { body = JSON.parse((await readBody(req)) || '{}'); } catch { throw httpError(400, 'The request body is not valid JSON.'); }
       return send(res, 200, await claudeRelevance(body));
+    }
+    if (p === '/api/link-code' && m === 'POST') {
+      return send(res, 200, { code: newLinkCode(u.id), expiresInMinutes: LINK_CODE_MS / 60_000 });
     }
     if (p === '/api/courses/directory' && m === 'GET') {
       const entry = courseDirectory.find(url.searchParams.get('code'), url.searchParams.get('term') || termFor(Date.now()));

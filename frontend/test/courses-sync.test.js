@@ -27,3 +27,8 @@ test('only new directory tasks are taken, once', () => {
 test('the script is loaded by the app', () => {
   assert.match(html, /<script src="concentr8-courses\.js\?v=\d+"><\/script>/);
 });
+
+test('the Profile page can make a code for the iPhone app', () => {
+  assert.match(html, /data-iphone-link/);
+  assert.match(html, /\/api\/link-code/);
+});
