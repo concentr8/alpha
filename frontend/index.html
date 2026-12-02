@@ -1452,6 +1452,11 @@ dialog.c8-screen::backdrop { background: var(--bg); }
 @keyframes boot-run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 @keyframes boot-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.boot-bar:after{animation:none;width:100%}}
+/* Phone call slots: checkbox and name on the left, time on the right, same width, also on narrow screens. */
+.product-form [data-call-slot]{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.product-form [data-call-slot] label{display:flex;flex-direction:row;align-items:center;gap:var(--space-2);flex:1;min-width:0}
+.product-form [data-call-slot] label input{width:auto;flex:none}
+.product-form [data-call-slot] input[type=time]{width:140px;flex:none}
 /* Night mode and high contrast (CON-71): only the colour names change, no new components. Jonas asked for these two; the normal
    look stays the warm one. Text pairs keep 4.5:1; high contrast uses black edges and white ground. */
 html[data-theme="night"]{--bg:#1c1511;--surface:#241b15;--surface-sunken:#150f0b;--surface-muted:#2d221a;--selected:#4a3326;--hover:#33261d;--ink:#f3e8da;--ink-2:#e0cdb8;--muted:#c3ae98;--line:#3d3027;--control:#a8917d;--action:#e07a50;--action-ink:#1c1511;--action-hover:#ec8c63;--action-border:#e07a50;--focus:#f3e8da;--progress:#e07a50;--progress-soft:#b06a47;--danger:#ff8fa8;--danger-surface:#3a1a24;--shadow-color:rgb(0 0 0 / 40%);--shadow-faint:rgb(0 0 0 / 20%);--backdrop:rgb(0 0 0 / 55%);color-scheme:dark}
