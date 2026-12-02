@@ -386,7 +386,8 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .cal-month-event.deadline{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .cal-month-event.external{background:var(--surface-muted);border-style:dashed}
 .cal-navigation{margin-bottom:10px;flex-wrap:wrap}
-.cal-navigation [data-cal-step]{width:56px;display:flex;align-items:center;justify-content:center;gap:1px}
+.cal-navigation [data-cal-step]{width:36px;padding:0;display:flex;align-items:center;justify-content:center;gap:1px}
+.cal-navigation [data-cal-step]+[data-cal-step]{margin-left:-8px}
 .cal-navigation .cal-range{font-size:20px;margin-left:var(--space-1);flex:1}
 .cal-navigation input[type=date]{font:inherit;font-size:15px;height:40px;border:1px solid var(--control);border-radius:6px;padding:5px var(--space-2)}
 .cal-detail-google{font-size:14px;color:var(--muted)}
@@ -550,6 +551,8 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 </style>
 </head>
 <body>
+  <div class="boot" id="boot" role="status" aria-label="Loading Concentr8"><div class="boot-name">Concentr8</div><div class="boot-bar" aria-hidden="true"></div></div>
+  <script>addEventListener('load',function(){var b=document.getElementById('boot');if(b){b.classList.add('is-done');setTimeout(function(){b.remove();},400);}});</script>
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header"><div class="brand">Concentr8</div><button class="icon-button sidebar-toggle" id="collapse-sidebar" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true" title="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/></svg></button></div>
@@ -1435,6 +1438,15 @@ dialog.c8-screen::backdrop { background: var(--bg); }
 .data-period h2 { flex: 0 1 auto; }
 .data-insights + .detail-section { margin-top: var(--space-5); }
 .data-insights { margin-top: var(--space-5); padding-top: var(--space-5); }
+/* Loading screen (CON-68): the name and a small moving line until the page has loaded; it fades out by itself. */
+.boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);background:var(--surface);color:var(--ink);transition:opacity .3s ease;animation:boot-out .01s 6s forwards}
+.boot.is-done{opacity:0;pointer-events:none}
+.boot-name{font-size:32px;letter-spacing:.02em}
+.boot-bar{width:120px;height:2px;background:var(--surface-sunken);overflow:hidden}
+.boot-bar:after{content:'';display:block;width:40%;height:100%;background:var(--ink);animation:boot-run 1.1s ease-in-out infinite}
+@keyframes boot-run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@keyframes boot-out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.boot-bar:after{animation:none;width:100%}}
 </style>
   <script src="i18n.js"></script>
   <script src="i18n/de.js"></script>
