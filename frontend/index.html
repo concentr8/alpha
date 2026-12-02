@@ -3101,6 +3101,13 @@ function setAgent(open, focusInput=true) {
   document.fonts.ready.then(()=>chatScrollers.forEach(scroller=>scroller.schedule()));
   document.getElementById('collapse-sidebar').addEventListener('click',()=>{store.setCollapsed(true);document.getElementById('open-sidebar').focus();});
   document.getElementById('open-sidebar').addEventListener('click',()=>{store.setCollapsed(false);document.getElementById('collapse-sidebar').focus();});
+  /* Shortcuts (CON-79). Letters only work outside text fields and without Ctrl/Cmd/Alt, like the calendar keys. */
+  const SHORTCUTS=[['[','Collapse or expand the sidebar'],['?','Show this list'],['Esc','Close the AI panel or a dialog'],['D W M','Calendar: day, week, month'],['J K','Calendar: next, previous'],['D W Q S Y','Report: day, week, quarter, semester, year']];
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;
+    if(e.key==='['){e.preventDefault();store.setCollapsed(!store.state.collapsed);return;}
+    if(e.key==='?'){e.preventDefault();window.Product.open('Keyboard shortcuts','<div class="profile-detail">'+SHORTCUTS.map(([keys,what])=>'<p><kbd>'+keys+'</kbd> '+what+'</p>').join('')+'</div>');}
+  });
   toggle.addEventListener('click',()=>{setAgent(agent.hidden);renderDraft();});
   document.getElementById('close-agent').addEventListener('click',()=>setAgent(false));
   forms.forEach(form=>{
