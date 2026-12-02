@@ -7,7 +7,7 @@
 
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const DAY = 86400000;
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 15 * 1024 * 1024; // a calendar with many years of events with guests can pass 5 MB
 const MAX_STEPS = 6000; // a safety stop for repeating events, so a strange rule cannot run for ever
 const HOSTS = [/^calendar\.google\.com$/, /^outlook\.office365\.com$/, /^outlook\.live\.com$/,
   /^bcourses\.berkeley\.edu$/, /^p\d+-caldav\.icloud\.com$/];
@@ -39,7 +39,8 @@ async function fetchFeed(address, fetchImpl) {
     throw error(502, `The calendar could not be loaded (${kind}). Try again.`);
   }
   if (!response.ok) throw error(502, 'The calendar address did not work. Copy it again from your calendar settings.');
-  if (text.length > MAX_BYTES || !/^BEGIN:VCALENDAR/m.test(text)) throw error(502, 'This address is not a calendar.');
+  if (text.length > MAX_BYTES) throw error(502, 'This calendar is too large to read. Use a calendar with fewer events.');
+  if (!/^BEGIN:VCALENDAR/m.test(text)) throw error(502, 'This address is not a calendar.');
   return text;
 }
 
