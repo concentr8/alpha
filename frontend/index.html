@@ -211,7 +211,7 @@ textarea:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .report-dial{position:relative;max-width:260px;margin:0 auto}.report-dial svg{width:100%;display:block}.report-dial strong{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-family:var(--font-display);font-size:56px;line-height:1;font-weight:500}
 .report-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3);margin:var(--space-4) 0 0;padding-top:var(--space-4);border-top:1px solid var(--line)}.report-facts div{display:flex;flex-direction:column-reverse}.report-facts dd{margin:0;font-size:var(--text-lg);font-weight:var(--weight-medium)}.report-facts dt{font-size:var(--text-xs);color:var(--muted)}
 .report-split{display:flex;justify-content:space-between;margin-bottom:var(--space-3)}.report-split div{display:flex;flex-direction:column}.report-split div:last-child{text-align:right}.report-split strong{font-size:var(--text-xl);font-family:var(--font-display);font-weight:500}.report-split span{font-size:var(--text-xs);color:var(--muted)}
-.report-bar{height:12px;border-radius:var(--radius-pill);background:var(--surface-muted);overflow:hidden}.report-bar i{display:block;height:100%;background:var(--progress);border-radius:var(--radius-pill)}
+.report-bar{margin-bottom:var(--space-5);height:12px;border-radius:var(--radius-pill);background:var(--surface-muted);overflow:hidden}.report-bar i{display:block;height:100%;background:var(--progress);border-radius:var(--radius-pill)}
 .report-donut-row{display:flex;align-items:center;gap:var(--space-5)}.report-donut{width:120px;height:120px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 38px,#000 39px);mask:radial-gradient(circle,transparent 38px,#000 39px)}.report-legend{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm);flex:1}.report-legend li{display:flex;align-items:center;gap:var(--space-2)}.report-legend i{width:10px;height:10px;border-radius:50%}.report-legend span{margin-left:auto;color:var(--muted)}
 .report-tile{display:flex;align-items:center;gap:var(--space-3);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-panel);padding:var(--space-4)}.report-tile-icon{display:inline-flex;padding:10px;border-radius:var(--radius-control);background:var(--selected);color:var(--action)}.report-tile strong{display:block;font-size:var(--text-lg);font-weight:var(--weight-medium)}.report-tile span:not(.report-tile-icon){font-size:var(--text-xs);color:var(--muted)}
 @media(max-width:900px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-donut-row{flex-wrap:wrap}}@media(max-width:560px){.report-card{grid-column:1/-1}}
@@ -1508,11 +1508,11 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
   <script src="i18n/de.js"></script>
   <script src="i18n/fr.js"></script>
   <script src="i18n/es.js"></script>
-  <script src="concentr8-demo.js?v=20261205"></script>
-  <script src="concentr8-server.js?v=20261205"></script>
-<script src="concentr8-blocker.js?v=20261205"></script>
-  <script src="chat-history.js?v=20261205"></script>
-  <script src="chat-scroll.js?v=20261205"></script>
+  <script src="concentr8-demo.js?v=20261206"></script>
+  <script src="concentr8-server.js?v=20261206"></script>
+<script src="concentr8-blocker.js?v=20261206"></script>
+  <script src="chat-history.js?v=20261206"></script>
+  <script src="chat-scroll.js?v=20261206"></script>
   <script data-source="app-state.js">
 /* One local record shared by Home and the agent on every page. */
 (() => {
@@ -2242,7 +2242,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 })();
 
 </script>
-  <script src="calendar-tools.js?v=20261205"></script>
+  <script src="calendar-tools.js?v=20261206"></script>
   <script data-source="calendar.js">
 (() => {
   const store=window.Articul8;
@@ -2696,13 +2696,13 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 })();
 
 </script>
-  <script src="concentr8-google-calendar.js?v=20261205"></script>
-<script src="concentr8-signin.js?v=20261205"></script>
-<script src="concentr8-sync.js?v=20261205"></script>
-<script src="concentr8-flow.js?v=20261205"></script>
-<script src="concentr8-courses.js?v=20261205"></script>
-<script src="onboarding.js?v=20261205"></script>
-<script src="task-placement.js?v=20261205"></script>
+  <script src="concentr8-google-calendar.js?v=20261206"></script>
+<script src="concentr8-signin.js?v=20261206"></script>
+<script src="concentr8-sync.js?v=20261206"></script>
+<script src="concentr8-flow.js?v=20261206"></script>
+<script src="concentr8-courses.js?v=20261206"></script>
+<script src="onboarding.js?v=20261206"></script>
+<script src="task-placement.js?v=20261206"></script>
   <script data-source="elevenlabs.js">
 /* Optional ElevenLabs voice through the Concentr8 server. ON by default.
    ?api=http://localhost:8000 uses another address (remembered), ?api=off turns it
@@ -3469,7 +3469,7 @@ ${tile(P.icon(P.paths.timer,22),d.sessions.length,'Focus sessions')}${tile(P.ico
 })();
 
 </script>
-<script src="home-next.js?v=20261205"></script>
+<script src="home-next.js?v=20261206"></script>
   <script data-source="pages.js">
 (() => {
   const content=document.getElementById('page-content'),app=document.querySelector('.app'),home=document.querySelector('.workspace');
