@@ -104,7 +104,12 @@
   "Close the AI panel or a dialog": "Fermer le panneau IA ou une fenêtre",
   "Calendar: day, week, month": "Calendrier : jour, semaine, mois",
   "Calendar: next, previous": "Calendrier : suivant, précédent",
-  "Report: day, week, quarter, semester, year": "Rapport : jour, semaine, trimestre, semestre, année"
+  "Report: day, week, quarter, semester, year": "Rapport : jour, semaine, trimestre, semestre, année",
+  "What stays on your device": "Ce qui reste sur ton appareil",
+  "What our server stores": "Ce que notre serveur stocke",
+  "Who else sees data": "Qui d'autre voit des données",
+  "What we do not do": "Ce que nous ne faisons pas",
+  "Your choices": "Tes choix"
   };
   if (root.I18n) root.I18n.add('fr', entries);
   if (typeof module !== 'undefined') module.exports = entries;

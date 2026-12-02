@@ -104,7 +104,12 @@
   "Close the AI panel or a dialog": "KI-Panel oder Dialog schließen",
   "Calendar: day, week, month": "Kalender: Tag, Woche, Monat",
   "Calendar: next, previous": "Kalender: weiter, zurück",
-  "Report: day, week, quarter, semester, year": "Bericht: Tag, Woche, Quartal, Semester, Jahr"
+  "Report: day, week, quarter, semester, year": "Bericht: Tag, Woche, Quartal, Semester, Jahr",
+  "What stays on your device": "Was auf deinem Gerät bleibt",
+  "What our server stores": "Was unser Server speichert",
+  "Who else sees data": "Wer sonst Daten sieht",
+  "What we do not do": "Was wir nicht tun",
+  "Your choices": "Deine Optionen"
   };
   if (root.I18n) root.I18n.add('de', entries);
   if (typeof module !== 'undefined') module.exports = entries;
