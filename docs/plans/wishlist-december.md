@@ -105,3 +105,8 @@ Profile > Privacy policy now has five short sections: what stays on the device, 
 (Anthropic, Twilio, Cartesia, Azure, Google, Jitsi), what we do not do, and the student's choices. TODO: a public copy on
 concentr8.me (needed for Google brand verification), and German/French/Spanish texts for the long paragraphs; a lawyer should
 read it before the public beta.
+
+## Item 16: Admin dashboard
+Profile > Admin (founders only) shows counts: learners, Google sign-ins, phone calls, new this week, calls placed and
+calls that led to a plan, calls and sign-ups today, guests today. Downloads and Google Cloud cost show "not measured yet".
+Who is admin comes from the server setting ADMIN_EMAILS (ADR 0055). Jonas sets it once in Azure.

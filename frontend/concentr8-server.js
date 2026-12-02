@@ -241,6 +241,7 @@
     if (!settings.token || !window.Articul8) return;
     const r = await request('/api/me', 'GET');
     if (r.status === 401) { signOut(); return; }
+    if (r.ok && Boolean(r.data.isAdmin) !== Boolean(settings.isAdmin)) { settings = { ...settings, isAdmin: Boolean(r.data.isAdmin) }; save(settings); window.dispatchEvent(new CustomEvent('articul8:rerender')); }
     const profile = window.Articul8.state.profile;
     const newName = r.ok && r.data.name && !profile.name ? r.data.name : ''; // a name the student typed is never overwritten
     if (!r.ok || !r.data.email || (profile.email === r.data.email && !newName)) return;
@@ -254,6 +255,20 @@
     save(settings);
     window.dispatchEvent(new CustomEvent('concentr8:auth'));
     window.dispatchEvent(new CustomEvent('articul8:rerender'));
+  }
+
+  // --- Admin numbers (Profile > Admin, founders only; the server refuses everyone else) ---
+  // AI-GENERATED: no wireframe from Jack for this page; built from .profile-detail.
+  const ADMIN_ROWS = [['learners', 'Learners'], ['signedInWithGoogle', 'Signed in with Google'], ['withPhoneCall', 'With a phone call'], ['newThisWeek', 'New this week'], ['callsPlacedRecent', 'Calls placed (recent)'], ['callsCommittedRecent', 'Calls that led to a plan (recent)'], ['callsToday', 'Calls today'], ['signupsToday', 'Sign-ups today'], ['guestsToday', 'Guests chatting today'], ['downloads', 'Downloads'], ['googleCloudCostUsd', 'Google Cloud cost (USD)']];
+  const adminValue = (v) => (v === null || v === undefined ? 'not measured yet' : esc(v));
+  async function fillAdminPage() {
+    const box = document.getElementById('admin-stats');
+    if (!box) return;
+    const r = await request('/api/admin/stats', 'GET');
+    box.innerHTML = r.ok ? ADMIN_ROWS.map(([key, label]) => `<p><strong>${label}</strong>: ${adminValue(r.data[key])}</p>`).join('') : `<p>${esc(r.error)}</p>`;
+  }
+  function adminPage(heading) {
+    return heading + '<div class="profile-detail"><p>Numbers only, no names or phone numbers. TODO: Google Cloud cost and downloads are not connected yet.</p><div id="admin-stats"><p>Loading...</p></div></div>';
   }
 
   // --- Phone call setup (Profile > Phone call) ---
@@ -354,5 +369,5 @@
   });
 
   // The page is drawn by index.html after callPage() returns, so the check runs right after it.
-  window.Concentr8 = { api: API, ask, isAsking, signIn, goToGoogle, finishGoogleTrip, signOut, isDesktop, openGoogleWindow, openInBrowser, blockedWindowText: BLOCKED_WINDOW_TEXT, isSignedIn: () => Boolean(settings.token), connection: () => (settings.token ? { url: API, token: settings.token } : null), callPage: (heading) => { setTimeout(showCodeFieldIfNeeded, 0); return callPage(heading); } };
+  window.Concentr8 = { api: API, ask, isAsking, signIn, goToGoogle, finishGoogleTrip, signOut, isDesktop, openGoogleWindow, openInBrowser, blockedWindowText: BLOCKED_WINDOW_TEXT, isSignedIn: () => Boolean(settings.token), connection: () => (settings.token ? { url: API, token: settings.token } : null), callPage: (heading) => { setTimeout(showCodeFieldIfNeeded, 0); return callPage(heading); }, isAdmin: () => Boolean(settings.token && settings.isAdmin), adminPage: (heading) => { setTimeout(fillAdminPage, 0); return adminPage(heading); } };
 })();
