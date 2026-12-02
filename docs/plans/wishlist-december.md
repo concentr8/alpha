@@ -79,3 +79,6 @@ The chat gets a fifth tool, `complete_todo`. When the student says they finished
 button appears; pressing it marks that task done. The app checks the title against the real open tasks, so the model can
 never change a task that does not exist. Same pattern as the other chat buttons (ADR 0027). TODO: more actions
 (start the timer, change call times) once Jack draws how they should look.
+
+## Item 11: AI panel opens with an animation
+The AI panel fades and grows in from the round AI button (0.2 s). Nothing moves for people who chose "less motion".

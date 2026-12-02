@@ -186,6 +186,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/theme.test.js | Tests: night mode and high contrast exist, are saved in settings, applied before first paint | New |
 | frontend/test/call-slots.test.js | Tests: the phone call page offers three calls and sends callSlots | New |
 | frontend/test/pricing.test.js | Tests: plans and billing placeholder shows the three prices | New |
+| frontend/test/agent-animation.test.js | Tests: the AI panel opening animation and its reduced-motion rule | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |
 
