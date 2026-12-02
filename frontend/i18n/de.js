@@ -84,6 +84,7 @@
   "High contrast": "Hoher Kontrast",
   "Morning call": "Morgenanruf",
   "Midday call": "Mittagsanruf",
+  "Full screen": "Vollbild",
   "Sync my data between my devices": "Meine Daten zwischen meinen Geräten synchronisieren",
   "When on, a copy of your tasks, courses and calendar is stored on our server. Turning it off deletes that copy.": "Wenn aktiv, liegt eine Kopie deiner Aufgaben, Kurse und deines Kalenders auf unserem Server. Beim Ausschalten wird diese Kopie gelöscht.",
   "Night call": "Nachtanruf",
