@@ -44,22 +44,19 @@
   const flowTools = () => [...new Set(flow.steps.flatMap((s) => [s.tool, ...(s.with || [])]))];
 
   const card = () => '<section class="detail-section" id="flow-card" aria-label="Your flow"></section>';
-  // A picture of the flow: one block per step, as wide as its minutes (never thinner than a readable minimum),
-  // with the tool icon, the name and the minutes. Tools that run along with the timer sit under it as small chips.
-  function toolBadge(id) {
+  // A picture of the flow: one tile per tool in a row, joined by arrows, each with a big icon on top.
+  // Tools that run along with the timer (Body Doubling, Music) get their own tile before it, so no tile sits inside another.
+  function tile(id, minutes) {
     const P = window.Product;
     const tool = P && P.tool ? P.tool(id) : null;
-    if (!tool) return esc(id);
-    return `<span class="flow-icon">${P.icon(P.paths[tool.icon] || '', 18)}</span>${esc(tool.name)}`;
+    const icon = tool ? P.icon(P.paths[tool.icon] || '', 32) : '';
+    const name = tool ? tool.name : id;
+    return `<li class="flow-tile${id === 'timer' ? ' flow-tile--focus' : ''}"><span class="flow-icon">${icon}</span><span class="flow-name">${esc(name)}</span>${minutes ? `<strong>${minutes} min</strong>` : ''}</li>`;
   }
   function timeline() {
-    const total = flow.steps.reduce((n, s) => n + s.minutes, 0) || 1;
-    const blocks = flow.steps.map((s, i) => {
-      const grow = Math.max(12, Math.round((s.minutes / total) * 100));
-      const extras = (s.with || []).map((w) => `<span class="flow-chip">${toolBadge(w)}</span>`).join('');
-      return `<li class="flow-step${s.tool === 'timer' ? ' flow-step--focus' : ''}" style="flex:${grow} 1 0"><span class="flow-name">${toolBadge(s.tool === 'timer' ? 'timer' : s.tool)}</span><strong>${s.minutes} min</strong>${extras}</li>${i < flow.steps.length - 1 ? '<li class="flow-arrow" aria-hidden="true">→</li>' : ''}`;
-    }).join('');
-    return `<ol class="flow-line" aria-label="${esc(flow.steps.map(STEP_TEXT).join(', then '))}">${blocks}</ol>`;
+    const tiles = flow.steps.flatMap((s) => [...(s.with || []).map((w) => tile(w)), tile(s.tool, s.minutes)]);
+    const arrow = '<li class="flow-arrow" aria-hidden="true"><svg width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h24M19 1l6 6-6 6"/></svg></li>';
+    return `<ol class="flow-line" aria-label="${esc(flow.steps.map(STEP_TEXT).join(', then '))}">${tiles.join(arrow)}</ol>`;
   }
   async function fill() {
     const box = document.getElementById('flow-card');
