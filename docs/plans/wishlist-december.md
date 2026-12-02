@@ -156,3 +156,8 @@ Admin ends with "Platforms and costs": every outside service (Azure, Anthropic, 
 bCourses, GitHub, Joker, Jitsi, Linear, AWS closed) with its purpose, whether the server has it set up, the cost known so far
 (from invoices in the founder's mail; unknown stays "not known yet") and a link to the bill. Source: server/platforms.js.
 TODO: read the real amounts (Azure months after October, Joker invoice PDF, Cartesia, Telnyx) and replace the text.
+
+## Item 27: Study data and personal flow (CON-73), Jonas: "please start" on 2026-12-01
+Finished sessions are sent (length, tools, start hour, helpful; no task names) and the Toolbox shows "Your flow": for example
+1 minute of breathing, then 25 minutes timer with a study room. "Start now" runs it, "Schedule" starts it at a chosen time while
+Concentr8 is open. Admin shows counts. ADR 0058. Left: Claude wording, phone-call start, improvement graphs once there is data.
