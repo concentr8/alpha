@@ -191,6 +191,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/test/shortcuts.test.js | Tests: sidebar shortcut and the shortcuts list | New |
 | frontend/test/privacy.test.js | Tests: the privacy policy names every service that receives data | New |
 | frontend/test/admin-page.test.js | Tests: the admin page is only offered to admins | New |
+| frontend/test/app-icons.test.js | Tests: block list letter badges, no logo requests | New |
 | server/test/admin-stats.test.js | Tests: only ADMIN_EMAILS may read /api/admin/stats, counts only | New |
 | server/test/calendar-tools.test.js | Node built-in tests for calendar date boundaries and quick-add valid, invalid and ambiguous input | New |
 | docs/decisions/0028-calendar-redesign.md | Calendar-only design, parsing, timezone and read-only external-event boundaries | New |
