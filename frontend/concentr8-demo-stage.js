@@ -296,7 +296,9 @@
     doc.body.append(phoneChip);
     function paintPhoneChip() {
       const a = app() && app().state.activeSession;
-      const on = Boolean(a && a.status !== 'review') && !scene && !roomTimer;
+      // Why only when linked: without the account link nothing reaches the phone, so the chip must not claim it.
+      const linked = Boolean(win.Concentr8 && win.Concentr8.isSignedIn && win.Concentr8.isSignedIn());
+      const on = linked && Boolean(a && a.status !== 'review') && !scene && !roomTimer;
       phoneChip.hidden = !on;
       if (on) phoneChip.textContent = `iPhone synced · ${(app().state.tools.blockedApps || []).length} apps shielded`;
     }

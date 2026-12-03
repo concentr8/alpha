@@ -3,7 +3,7 @@
 // Checks the rules of the shared focus session on the web side: when to send, follow and end.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { decide, minutesLeft } = require('../concentr8-session.js');
+const { decide, minutesLeft, sessionMinutes } = require('../concentr8-session.js');
 
 const mine = { id: 'm1', running: true };
 const theirs = { id: 'p1', minutes: 25, startedAt: 0 };
@@ -26,4 +26,10 @@ test('nothing changes while both agree', () => {
 test('minutes left are rounded up and at least one', () => {
   assert.equal(minutesLeft(theirs, 60_000), 24);
   assert.equal(minutesLeft(theirs, 25 * 60_000 - 5_000), 1);
+});
+
+test('the shared length counts breathing and focus, so the phone ends together with the Mac', () => {
+  assert.equal(sessionMinutes([{ kind: 'breathing', seconds: 60 }, { kind: 'focus', seconds: 180 }]), 4);
+  assert.equal(sessionMinutes([{ kind: 'checklist', seconds: 0 }, { kind: 'focus', seconds: 1500 }]), 25);
+  assert.equal(sessionMinutes([]), 0);
 });
