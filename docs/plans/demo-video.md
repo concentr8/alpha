@@ -30,6 +30,14 @@ In the Mac demo (no phone drawing): the connect scene has an "iPhone" row, a chi
 session runs, and the block banner says "Your iPhone shields it too". These are demo texts only. Cut to the real phone at these points:
 after "ok do it" (the session follows on the phone) and right after the Mac block (open a blocked app on the phone, the shield shows).
 
+### Making the real phone follow the Mac (checklist, 2026-12-03)
+The session sync (ADR 0065) only runs when the Mac app is linked to the same account as the phone. The fake demo sign-in is not a link.
+1. In the Demo app: Profile, Phone call: enter the invite or recovery code and press Save. The chip "iPhone synced" only shows when linked.
+2. On the phone: signed in to the same account, app open (it checks the server every few seconds while it is open).
+3. Both online. The phone follows within about 2 seconds in the Demo app.
+Fixed in code: the Mac sent only the focus minutes with the start of the whole session, so the phone ended the session too early.
+Not shared yet (ADR 0065): pause. Not tested here: the real phone.
+
 ### The real phone (plan, not built)
 Jonas shows the real iPhone with Apple iPhone Mirroring or screen sharing. Nothing is drawn in the demo for it. To keep it repeatable:
 1. Before filming: install the iOS app, sign in with the same demo account on the phone and the Mac (the shared session of ADR 0065

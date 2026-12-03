@@ -5,7 +5,8 @@
 // Why polling: simple and the same on every device; see docs/plans/shared-focus-session.md.
 // AI-GENERATED: no wireframe from Jack; nothing new is drawn, the phone's session shows as the normal Timer page.
 (() => {
-  const POLL_MS = 5000;
+  // Why faster in the demo: a take should not wait up to five seconds for the phone to follow the Mac.
+  const POLL_MS = typeof window !== 'undefined' && window.Concentr8Demo && window.Concentr8Demo.isDemo() ? 2000 : 5000;
   let lastSent = null;   // id of the session this app last sent or followed, so it never echoes it back
   let ended = null;      // id of a session the student ended here; it must not restart from the server's last answer
 
@@ -32,11 +33,16 @@
     } catch (_) { return null; }
   }
 
+  // Why all timed phases: startedAt is the start of the whole session (breathing included), so the length must be the whole
+  // session too. Counting only the focus phase made the phone's clock end a breathing exercise too early.
+  function sessionMinutes(phases) {
+    return Math.round((phases || []).filter((p) => p.kind !== 'checklist').reduce((n, p) => n + (p.seconds || 0) / 60, 0));
+  }
+
   function localSession() {
     const a = window.Articul8.state.activeSession;
     if (!a || a.status === 'review') return null;
-    const minutes = Math.round((a.phases || []).filter((p) => p.kind === 'focus').reduce((n, p) => n + (p.seconds || 0) / 60, 0));
-    return { id: a.id, running: a.status === 'running' || a.status === 'paused', startedAt: a.startedAt, minutes: minutes || 25, title: a.taskTitle || '' };
+    return { id: a.id, running: a.status === 'running' || a.status === 'paused', startedAt: a.startedAt, minutes: sessionMinutes(a.phases) || 25, title: a.taskTitle || '' };
   }
 
   async function sync() {
@@ -75,5 +81,5 @@
     setInterval(() => { void sync(); }, POLL_MS);
     setTimeout(() => { void sync(); }, 3000);
   }
-  if (typeof module !== 'undefined') module.exports = { decide, minutesLeft };
+  if (typeof module !== 'undefined') module.exports = { decide, minutesLeft, sessionMinutes };
 })();
