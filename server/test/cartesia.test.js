@@ -444,3 +444,34 @@ test('/api/chat: Claude answers a signed-in student with their last messages and
     assert.equal((await post('/api/chat', { messages: [{ role: 'user', text: 'hi' }] }, s.token)).status, 429, 'daily cap');
   } finally { delete process.env.ANTHROPIC_API_KEY; }
 });
+
+test('a refused call tells the real reason, whatever shape Cartesia answers in', async () => {
+  const s = await signup('4155552222');
+  const reasons = [
+    [{ error: { code: 'invalid_request', message: 'Unknown agent' } }, /Cartesia 400: Unknown agent/],
+    [{ title: 'Bad Request', status: 400 }, /Cartesia 400: Bad Request/],
+    [{ errors: [{ message: 'to_number is not E.164' }] }, /to_number is not E\.164/],
+    [{ weird: 1 }, /Cartesia 400: \{"weird":1\}/],
+    [{}, /Cartesia 400: no reason given/],
+  ];
+  for (const [json, expected] of reasons) {
+    cartesiaAnswer = () => ({ status: 400, json });
+    const r = await post('/api/call-now', {}, s.token);
+    assert.equal(r.status, 502);
+    assert.match((await r.json()).error, expected);
+  }
+  cartesiaAnswer = () => ({ status: 200, json: { calls: [{ agent_call_id: 'call_1' }] } });
+});
+
+test('a phone number in the number ID setting gets a clear message, not a 400 from Cartesia', async () => {
+  const s = await signup('4155553333');
+  const saved = process.env.CARTESIA_PHONE_NUMBER_ID;
+  process.env.CARTESIA_PHONE_NUMBER_ID = '+15555550100';
+  try {
+    cartesiaCalls.length = 0;
+    const r = await post('/api/call-now', {}, s.token);
+    assert.equal(r.status, 500);
+    assert.match((await r.json()).error, /must be the ID of the number \(starts with ap_\)/);
+    assert.equal(cartesiaCalls.length, 0, 'nothing was sent to Cartesia');
+  } finally { process.env.CARTESIA_PHONE_NUMBER_ID = saved; }
+});
