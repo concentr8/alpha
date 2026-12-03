@@ -19,7 +19,7 @@ const PLATFORMS = [
   { name: 'Pixabay', what: 'No longer used for photos; the key is only health-checked', setting: 'PIXABAY_API_KEY', cost: 'No charge', billing: 'https://pixabay.com/service/about/api/' },
   { name: 'GitHub (Pages, Actions, releases)', what: 'Hosts the web app and downloads, runs tests and deploys', setting: null, cost: 'No charge on the free plan', billing: 'https://github.com/settings/billing' },
   { name: 'Joker.com', what: 'Domain concentr8.me (paid 2026-12-02)', setting: null, cost: 'Domain fee paid in advance; amount is in the invoice PDF, not read yet', billing: 'https://joker.com/goto/modify' },
-  { name: 'Jitsi (meet.jit.si)', what: 'Video rooms in the app', setting: null, cost: 'No charge', billing: 'https://jitsi.org/' },
+  { name: 'Jitsi (meet.ffmuc.net)', what: 'Video rooms in the app', setting: null, cost: 'No charge', billing: 'https://jitsi.org/' },
   { name: 'Linear', what: 'Task tracking for the team', setting: null, cost: 'Not read yet', billing: 'https://linear.app/settings/billing' },
   { name: 'AWS', what: 'Closed in 2026 (confirmation by mail); nothing runs there', setting: null, cost: 'Closed, no running cost', billing: 'https://console.aws.amazon.com/billing/' },
 ];

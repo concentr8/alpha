@@ -21,3 +21,5 @@ A browser blocks a small window that no click asked for, so the web app cannot o
 ## Consequences we accept
 - Every start without a sign-in leaves the page, also after signing out.
 - While the server wakes up the student sees an empty page for a few seconds.
+
+Update 2026-12-02: the web app now lives at https://concentr8.me/alpha/, so the server also sends students back to https://concentr8.me (RETURN_ORIGINS in server/google-signin.js). Before this, a sign-in from concentr8.me ended on the 'close this window' page.

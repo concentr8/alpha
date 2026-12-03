@@ -62,7 +62,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | ios/Concentr8/HomeView.swift | Home screen: choose apps to block, start and stop a focus session, link with a code, real next tasks (AI generated) | New |
 | ios/Concentr8/TaskStore.swift | Links the phone with a code (ADR 0064), keeps its token in the Keychain, loads tasks from /api/tasks | New, not compiled locally |
 | server/test/link-code.test.js | Tests: iPhone link code is one-use, expires, gives a phone token | New |
-| ios/Concentr8/SessionController.swift | Screen Time permission, chosen apps, starts and stops the DeviceActivity schedule | New, needs a real iPhone to try |
+| ios/Concentr8/SessionController.swift | Screen Time permission, chosen apps, starts and stops the DeviceActivity schedule, follows the shared session | New, needs a real iPhone to try |
 | ios/Concentr8/SampleTasks.swift | Sample data for the next-tasks list until the server contract is known | New |
 | ios/Concentr8/Info.plist | App settings (name, version, launch screen) | New |
 | ios/Concentr8/Concentr8.entitlements | Family Controls and App Group for the app | New, signing by a human |
@@ -86,7 +86,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | app/desktop/platform.js | Reads the front program and browser tab, closes tabs, hides apps (AppleScript, Mac only) | New (ported) |
 | app/desktop/platform-other.js | Same as platform.js for Windows (PowerShell) and Linux (xdotool, X11): program and window title, Ctrl+W, minimize | New |
 | app/desktop/relevance.js | Plain rules first, then the AI check through the server (`/api/relevance`) | New (ported) |
-| app/desktop/blocker.js | The focus loop: warn, wait 15 seconds, close, go back to the last work page | New (ported) |
+| app/desktop/blocker.js | The focus loop: warn, wait 15 seconds, close, go back to the last work page. Demo mode (Demo app only, ADR 0067): close at the first sighting, look every 0.4 seconds, fixed list of distraction sites | New (ported) |
 | app/desktop/bridge.js | Electron side of the door: starts and stops the blocker, shows notifications | New |
 | app/test/desktop.test.js | Tests for the blocker with a fake screen and clock (`npm test` in app/) | New |
 | frontend/concentr8-blocker.js | Hints and AI switch on the Block App page; starts the blocker during a session (AI generated) | New |
@@ -98,6 +98,14 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | server/course-directory.js | Shared course directory per term: website, assignments, Claude web lookup, next-term website guess, daily refresh (ADR 0063) | New |
 | server/test/course-directory.test.js, course-directory-api.test.js | Tests: directory logic and routes | New |
 | frontend/concentr8-courses.js | Registers the student's courses in the directory and pulls its assignments into the To Do list | New |
+| ios/Concentr8/SessionSync.swift | Phone side of the shared focus session: reads, starts and ends it on the server | New |
+| ios/Concentr8Tests/SessionSyncTests.swift | Tests: reading the shared session from the server's answer | New |
+| frontend/concentr8-session.js | Shares the running focus session with the student's other devices through the server | New |
+| frontend/test/session-sync.test.js | Tests: when the web app sends, follows or ends the shared session | New |
+| server/session.js | The one live focus session per student: clean input, time-out | New |
+| server/test/session.test.js | Tests: session rules and the /api/session routes | New |
+| docs/plans/shared-focus-session.md | Plan: one focus session on phone, web and desktop | New |
+| docs/decisions/0065-shared-focus-session.md | Why the session lives on the server and apps poll it | New |
 | frontend/test/courses-sync.test.js | Tests: course codes, terms, new tasks only once | New |
 | scripts/count-strings.js | Counts the English texts in the app (step 0 of docs/plans/languages.md); reads only, changes nothing | New |
 | frontend/concentr8-server.js | Connects the web app to the server: AI chat (one answer per chat, Quick Start planning), Google sign-in and phone call setup (ADR 0022, 0032, 0036) | New |
@@ -154,6 +162,12 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | docs/decisions/0042-demo-link-without-google.md | ADR: the one exception to the Google sign-in, for demos | New, proposed |
 | frontend/concentr8-demo.js | Demo mode: `?demo` skips Google sign-in; fixed chat answer with three to-dos and their steps (ADR 0042). AI generated | New |
 | frontend/test/demo.test.js | Tests for demo mode: switch on/off, the fixed answer, due dates | New |
+| frontend/concentr8-demo-stage.js | Staged story of the product video, only with `?demo=video`: sign-in and import played on screen, bear companion, phone preview with shield, director keys (Alt+D, Alt+0 to 6) (ADR 0067). AI generated | New |
+| frontend/test/demo-stage.test.js | Tests: staged switch, bear mood, phone view, import plan | New |
+| .github/workflows/app-demo.yml | Builds "Concentr8 Demo" (Mac, Windows) by hand and publishes it as its own Pre-release `demo-<number>`, never latest, never a beta (ADR 0067) | New |
+| docs/plans/demo-video.md | Plan: demo version for the product video, five minute story, how to run and film it | New, built on Jonas's request |
+| docs/decisions/0067-demo-app-for-the-product-video.md | ADR: separate Demo app, staged demo story, instant blocker | New |
+| docs/evidence/demo-video/ | Screenshots of the staged demo in Chrome (sign-in, import, home, breathing, phone shield, focus room) | New |
 | frontend/task-placement.js | Gives a new to-do a block in the first free slot, with or without Google Calendar (ADR 0041) | New |
 | frontend/test/task-placement.test.js | Tests for placing to-dos: slots, deadlines, waiting for Google, deleted and finished blocks | New |
 | docs/decisions/0038-sign-in-required-on-start.md | ADR: students sign in with Google before the app opens; no guest mode | New |

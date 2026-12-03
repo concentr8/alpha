@@ -287,7 +287,7 @@
     const cards = ADMIN_GROUPS.map(([name, rows]) => adminCard(name, rows.map(([key, label]) => [label, adminValue(d[key])]))).join('');
     const kinds = adminCard('Calls and slots', [['Calls by kind', adminKinds(d.callsByKind)], ['Learners with a slot on', adminKinds(d.usersWithSlot)]]);
     const charts = Array.isArray(d.trendDays) ? adminBars('Sign-ups', d.trendDays, d.signupsPerDay) + adminBars('Calls', d.trendDays, d.callsPerDay) : '';
-    box.innerHTML = `<div class="report-grid"><div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--space-4)">${headline}</div>${charts}${cards}${kinds}<div id="admin-platforms" class="report-wide"></div></div>`;
+    box.innerHTML = `<div class="report-grid"><div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:var(--space-4)">${headline}</div>${charts}${cards}${kinds}<div id="admin-platforms" class="report-wide"></div></div>`;
     fillPlatforms();
   }
   // Every outside service with its purpose, whether the server has it switched on, its cost, and a link to its bill.

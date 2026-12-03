@@ -21,14 +21,16 @@ final class TaskStore: ObservableObject {
     @Published var message: String?
 
     // Why a constant: the app talks to one server, the same one as the web and desktop app.
-    private static let api = "https://api.concentr8.me"
-    private static let keychainKey = "app.concentr8.ios.token"
+    nonisolated static let api = "https://api.concentr8.me"
+    nonisolated private static let keychainKey = "app.concentr8.ios.token"
 
     init() {
         isLinked = Self.readToken() != nil
     }
 
     func link(code: String) async {
+        // Why: a double tap sends the one-use code twice; the second answer must not hide the success of the first.
+        guard !isLinked else { return }
         message = nil
         guard let url = URL(string: Self.api + "/api/link-code/redeem") else { return }
         var request = URLRequest(url: url)
@@ -44,6 +46,7 @@ final class TaskStore: ObservableObject {
             }
             Self.saveToken(token)
             isLinked = true
+            message = nil
             await load()
         } catch {
             message = "The Concentr8 server is not reachable. Check your internet and try again."
@@ -91,11 +94,11 @@ final class TaskStore: ObservableObject {
 
     // MARK: Keychain (the token never goes into UserDefaults or logs)
 
-    private static func query() -> [String: Any] {
+    nonisolated private static func query() -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrAccount as String: keychainKey]
     }
 
-    private static func readToken() -> String? {
+    nonisolated static func readToken() -> String? {
         var q = query()
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne

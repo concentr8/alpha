@@ -73,6 +73,12 @@ async function browserSignIn(pollCode, { cookie = true, state: stateOverride, re
 }
 const pickUp = async (pollCode) => { const r = await post('/auth/google/token', { poll: pollCode }); return { status: r.status, body: await r.json() }; };
 
+test('the web app on its own address concentr8.me also gets the student back', async () => {
+  const { callback } = await browserSignIn(poll(), { returnTo: 'https://concentr8.me/alpha/?x=1' });
+  assert.equal(callback.status, 302);
+  assert.equal(callback.headers.get('location'), 'https://concentr8.me/alpha/');
+});
+
 test('sign-in is switched off unless the callback ends in /auth/google/callback', () => {
   assert.ok(settings(env));
   assert.equal(settings({ ...env, GOOGLE_SIGNIN_REDIRECT_URI: 'http://localhost/google/callback' }), null);

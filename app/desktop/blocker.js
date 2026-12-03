@@ -4,13 +4,16 @@
 // Calls: app/desktop/platform.js (screen and blocking), app/desktop/relevance.js (rules + AI check), a notify function.
 // Origin: ported from the old Mac app (intentguard-v2/src/services/focus.ts), as plain JavaScript.
 const { SCRIPTABLE_BROWSERS, TITLE_ONLY_BROWSERS } = require('./rules');
-const { rulesFromNames } = require('./apps');
+const { rulesFromNames, DEMO_BLOCK_NAMES } = require('./apps');
 const { judgeActivity } = require('./relevance');
 
 const TICK_MS = 3000;
 const GRACE_SECONDS = 15; // time to switch back before the distraction is closed
 // After a block, the same distraction is closed again at once for this long, without a second warning.
 const REPEAT_WINDOW_MS = 2 * 60_000;
+// Demo mode (docs/plans/demo-video.md): a distraction is closed at the first sighting, and the screen is read twice a second,
+// so a video shows the block the moment the page opens.
+const DEMO_TICK_MS = 400;
 
 // Browser start pages (Safari favorites://) cannot be restored by script, so only real pages count as a work tab.
 const isRestorableUrl = (url) => !!url && /^(https?|file):\/\//i.test(url.trim());
@@ -18,7 +21,7 @@ const isRestorableUrl = (url) => !!url && /^(https?|file):\/\//i.test(url.trim()
 // deps: { platform, judge, notify(title, body), onChange(status), now?, setTimer?, clearTimer? }
 function createBlocker(deps) {
   const now = deps.now || Date.now;
-  let session = null; // { task, rules, aiCheck }
+  let session = null; // { task, rules, aiCheck, demo }
   let timer = null;
   let busy = false;
   let paused = false;
@@ -82,17 +85,18 @@ function createBlocker(deps) {
     const recentlyBlocked = t - (lastBlocked.get(target) ?? -Infinity) < REPEAT_WINDOW_MS;
     if (!drift || drift.target !== target) {
       drift = { target, since: t };
-      if (!recentlyBlocked) {
+      // Why not in demo mode: the warning and the grace time would delay the block the video is meant to show.
+      if (!recentlyBlocked && !current.demo) {
         status = { ...status, nudges: status.nudges + 1 };
         deps.notify(`Back to: ${current.task}`, `${target} is not part of the plan. Switch back within ${GRACE_SECONDS}s or I will close it.`);
         return publish();
       }
     }
-    if (recentlyBlocked || t - drift.since >= GRACE_SECONDS * 1000) {
+    if (recentlyBlocked || current.demo || t - drift.since >= GRACE_SECONDS * 1000) {
       await block(activity, target);
       lastBlocked.set(target, t);
       drift = null;
-      status = { ...status, blocks: status.blocks + 1 };
+      status = { ...status, blocks: status.blocks + 1, lastTarget: target };
     }
     publish();
   }
@@ -105,13 +109,15 @@ function createBlocker(deps) {
 
   return {
     // task: what the student wants to do. names: the block list from Jack's page. aiCheck: also ask Claude.
-    start({ task, names, aiCheck }) {
+    // demo: instant blocking with a fixed list of well-known distractions, no AI check (works offline, same result every take).
+    start({ task, names, aiCheck, demo }) {
       resetCounters();
-      session = { task: String(task || '').slice(0, 300), rules: rulesFromNames(names || []), aiCheck: !!aiCheck };
+      const listed = demo ? [...new Set([...(names || []), ...DEMO_BLOCK_NAMES])] : names || [];
+      session = { task: String(task || '').slice(0, 300), rules: rulesFromNames(listed), aiCheck: !!aiCheck && !demo, demo: !!demo };
       paused = false;
       status = { running: true, supported: deps.platform.supported, paused: false, current: null, verdict: null, nudges: 0, blocks: 0 };
       clearInterval(timer);
-      timer = setInterval(tick, TICK_MS);
+      timer = setInterval(tick, demo ? DEMO_TICK_MS : TICK_MS);
       publish();
       return tick(); // the first look happens at once, not after three seconds
     },

@@ -41,7 +41,8 @@
     const names = app ? app.state.tools.blockedApps : [];
     const server = connection();
     const useAi = aiCheck && !!server;
-    if (!w || (!names.length && !(useAi && w.hasTool))) {
+    // Why demo: the Demo app brings its own block list (app/desktop/apps.js), so an empty list still blocks.
+    if (!w || (!names.length && !desktop.demo && !(useAi && w.hasTool))) {
       if (running) { running = false; lastKey = ''; await desktop.stop(); }
       return;
     }
@@ -49,7 +50,7 @@
     if (!running || key !== lastKey) {
       running = true;
       lastKey = key;
-      await desktop.start({ task: w.task, names, aiCheck: useAi, server });
+      await desktop.start({ task: w.task, names, aiCheck: useAi && !desktop.demo, server });
     }
     await desktop.pause(!w.active);
   }

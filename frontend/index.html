@@ -1504,16 +1504,21 @@ dialog.c8-screen::backdrop { background: var(--bg); }
    look stays the warm one. Text pairs keep 4.5:1; high contrast uses black edges and white ground. */
 html[data-theme="night"]{--bg:#1c1511;--surface:#241b15;--surface-sunken:#150f0b;--surface-muted:#2d221a;--selected:#4a3326;--hover:#33261d;--ink:#f3e8da;--ink-2:#e0cdb8;--muted:#c3ae98;--line:#3d3027;--control:#a8917d;--action:#e07a50;--action-ink:#1c1511;--action-hover:#ec8c63;--action-border:#e07a50;--focus:#f3e8da;--progress:#e07a50;--progress-soft:#b06a47;--danger:#ff8fa8;--danger-surface:#3a1a24;--shadow-color:rgb(0 0 0 / 40%);--shadow-faint:rgb(0 0 0 / 20%);--backdrop:rgb(0 0 0 / 55%);color-scheme:dark}
 html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--surface-muted:#f0f0f0;--selected:#ffe08a;--hover:#ececec;--ink:#000;--ink-2:#000;--muted:#1a1a1a;--line:#000;--control:#000;--action:#7a1f00;--action-ink:#fff;--action-hover:#5a1700;--action-border:#000;--focus:#000;--progress:#7a1f00;--progress-soft:#7a1f00;--danger:#8a0000;--danger-surface:#fff0f0;--shadow-color:rgb(0 0 0 / 40%);--shadow-faint:rgb(0 0 0 / 20%);--backdrop:rgb(0 0 0 / 55%)}
+/* Why: on phone widths the heading shrank to one letter per line; it now keeps a readable width and the buttons wrap below it. */
+.product-heading h1,.detail-heading h1{overflow-wrap:break-word;flex:1 1 10ch}
+.product-heading .wire-button,.detail-heading .wire-button{white-space:nowrap}
+.room-video-link a{text-decoration:none}
+.room-video-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);text-align:center;padding:var(--space-6)}
 </style>
   <script src="i18n.js"></script>
   <script src="i18n/de.js"></script>
   <script src="i18n/fr.js"></script>
   <script src="i18n/es.js"></script>
-  <script src="concentr8-demo.js?v=20261209"></script>
-  <script src="concentr8-server.js?v=20261209"></script>
-<script src="concentr8-blocker.js?v=20261209"></script>
-  <script src="chat-history.js?v=20261209"></script>
-  <script src="chat-scroll.js?v=20261209"></script>
+  <script src="concentr8-demo.js?v=20261216"></script>
+  <script src="concentr8-server.js?v=20261216"></script>
+<script src="concentr8-blocker.js?v=20261216"></script>
+  <script src="chat-history.js?v=20261216"></script>
+  <script src="chat-scroll.js?v=20261216"></script>
   <script data-source="app-state.js">
 /* One local record shared by Home and the agent on every page. */
 (() => {
@@ -1527,7 +1532,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
   const cleanEvent = event => ({id:event.id,title:event.title.trim().slice(0,200),kind:event.kind==='deadline'?'deadline':'plan',start:event.start,end:event.kind==='deadline'?event.start:event.end,allDay:event.kind==='deadline'&&event.allDay===true,taskId:typeof event.taskId==='string'?event.taskId:null,notes:typeof event.notes==='string'?event.notes.slice(0,2000):''});
   /* Sample courses, to-dos and calendar blocks only in demo mode (ADR 0048): a new student starts empty and can tell what is theirs (audit A6). */
   const demo = Boolean(window.Concentr8Demo && window.Concentr8Demo.isDemo());
-  const samples = list => demo ? list : [];
+  const samples = list => demo && !window.Concentr8Demo.staged() ? list : []; /* the staged video demo (?demo=video) starts empty and imports the semester on screen, docs/plans/demo-video.md */
   const initial = () => ({
     version: 2, draft: '', collapsed: matchMedia('(max-width:760px)').matches, messages: [], agentEventId:null,
     onboarding:{calendar:'',firstTodo:''},
@@ -2183,13 +2188,13 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
     if(path==='admin'&&window.Concentr8.isAdmin())return window.Concentr8.adminPage(subheading('Admin','Profile'));
     if(path==='account')return subheading('Sign in & subscription','Profile')+(window.Concentr8.isSignedIn()?'<div class="profile-detail"><h2>Signed in with Google</h2><p>Your Google account is connected to Concentr8.</p><div class="dialog-actions"><button class="wire-button" type="button" data-signout>Sign out</button></div></div>':'<div class="profile-detail"><h2>Sign in</h2><p>Continue with Google to use Concentr8 on this device. Billing is not connected.</p><div class="dialog-actions"><button class="wire-button solid" type="button" data-signin-open>Continue with Google</button></div></div>')+pricingHtml();
     if(path==='settings')return subheading('Settings','Profile')+'<form class="product-form profile-form" id="settings-form"><label>Default focus minutes<input name="minutes" aria-label="Default focus minutes" type="number" min="1" max="240" value="'+S.state.settings.focusMinutes+'"></label><label class="check-line"><input name="advance" type="checkbox" '+(S.state.settings.autoAdvance?'checked':'')+'>Advance workflow automatically</label><label>Appearance<select name="theme" aria-label="Appearance">'+[['','Light'],['night','Night'],['contrast','High contrast']].map(o=>'<option value="'+o[0]+'" '+((S.state.settings.theme||'')===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+(window.Concentr8&&window.Concentr8.isSignedIn()?'<label class="check-line"><input name="sync" type="checkbox" '+(window.Concentr8Sync&&window.Concentr8Sync.isOn()?'checked':'')+'>Sync my data between my devices</label>'+(window.Concentr8Flow?'<label class="check-line"><input name="study" type="checkbox" '+(window.Concentr8Flow.isOn()?'checked':'')+'>Learn from my study to suggest my best flow</label><p class="detail-note">When on, each finished focus session (length, tools, start hour, and whether it helped) is stored on our server, so Concentr8 can suggest your flow. No task names. Turning it off deletes it.</p>':'')+'<p class="detail-note">When on, a copy of your tasks, courses and calendar is stored on our server. Turning it off deletes that copy.</p>':'')+'<h2 class="settings-shortcuts-title">Keyboard shortcuts</h2><div class="settings-shortcuts">'+(window.Concentr8ShortcutRows?window.Concentr8ShortcutRows():'')+'</div><div class="dialog-actions"><button class="wire-button solid" type="submit">Save</button></div></form>';
-    if(path==='privacy')return subheading('Privacy policy','Profile')+'<div class="profile-detail"><h2>What stays on your device</h2><p>Tasks, courses, messages, focus history, block list and settings stay in this browser\'s local storage. Reset all data under Profile, Settings deletes them.</p><h2>What our server stores</h2><p>If you sign in with Google: your name and email address. If "Learn from my study" is on (the default, switch it off in Settings): for each finished focus session its length, the tools used, the start hour and whether it helped, never task names. If you set up phone calls: your phone number, call times, time zone and the titles of your open tasks. If you add a calendar: the private calendar address, stored encrypted. If you switch on sync in Settings: a copy of your tasks, courses and calendar, until you switch it off. We keep the rest until you delete your account under Profile, Phone call.</p><h2>Who else sees data</h2><p>Chat messages and task titles go to Claude (Anthropic) to write an answer. Phone calls run through Cartesia and Telnyx. The server runs on Microsoft Azure in Sweden. Sign-in uses Google. Video rooms run on Jitsi (meet.jit.si), which receives your camera and microphone only while a room is open. Pexels (videos.pexels.com), which delivers the short study clips in rooms and so sees your IP address while a room is open. Voice input uses your browser\'s speech service.</p><h2>What we do not do</h2><p>We do not sell data, show ads or keep chat history on the server. We do not log phone numbers in full.</p><h2>Your choices</h2><p>Export your data any time. Delete your account to remove everything the server holds. Contact: jonas.juchelka@gmail.com.</p><button class="wire-button" type="button" data-export-data>Export my data</button></div>';
+    if(path==='privacy')return subheading('Privacy policy','Profile')+'<div class="profile-detail"><h2>What stays on your device</h2><p>Tasks, courses, messages, focus history, block list and settings stay in this browser\'s local storage. Reset all data under Profile, Settings deletes them.</p><h2>What our server stores</h2><p>If you sign in with Google: your name and email address. If "Learn from my study" is on (the default, switch it off in Settings): for each finished focus session its length, the tools used, the start hour and whether it helped, never task names. If you set up phone calls: your phone number, call times, time zone and the titles of your open tasks. If you add a calendar: the private calendar address, stored encrypted. If you switch on sync in Settings: a copy of your tasks, courses and calendar, until you switch it off. We keep the rest until you delete your account under Profile, Phone call.</p><h2>Who else sees data</h2><p>Chat messages and task titles go to Claude (Anthropic) to write an answer. Phone calls run through Cartesia and Telnyx. The server runs on Microsoft Azure in Sweden. Sign-in uses Google. Video rooms run on Jitsi (meet.ffmuc.net, a free server in Munich), which receives your camera and microphone only while a room is open. Pexels (videos.pexels.com), which delivers the short study clips in rooms and so sees your IP address while a room is open. Voice input uses your browser\'s speech service.</p><h2>What we do not do</h2><p>We do not sell data, show ads or keep chat history on the server. We do not log phone numbers in full.</p><h2>Your choices</h2><p>Export your data any time. Delete your account to remove everything the server holds. Contact: jonas.juchelka@gmail.com.</p><button class="wire-button" type="button" data-export-data>Export my data</button></div>';
     return heading('Profile')+'<div class="profile-menu"><div class="profile-identity">'+avatarHtml(S.state.profile)+'<h2>'+P.esc(S.state.profile.name||'Your profile')+'</h2></div>'+(window.Concentr8.isSignedIn()?'':'<div class="dialog-actions"><button class="wire-button solid" type="button" data-signin-open>Continue with Google</button></div>')+[['personal','Personal information'],['account','Sign in & subscription'],['call','Phone call'],['settings','Settings'],['privacy','Privacy policy']].concat(window.Concentr8.isAdmin()?[['admin','Admin']]:[]).map(([path,label])=>'<button type="button" data-profile="'+path+'"><span>'+label+'</span>'+P.icon(P.paths.arrow,22)+'</button>').join('')+(window.Concentr8.isSignedIn()?'<button type="button" data-iphone-link><span>Link iPhone app</span>'+P.icon(P.paths.arrow,22)+'</button>':'')+'</div>';
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-product-back'))P.go(b.dataset.productBack);
-    if(b.hasAttribute('data-iphone-link')){const link=window.Concentr8.connection(),d=P.open('Link iPhone app','<p class="detail-note">Open the Concentr8 app on your iPhone, tap "Link with code" and type this code. It works once, for 10 minutes.</p><p class="link-code" role="status" aria-live="polite">…</p>');fetch(link.url+'/api/link-code',{method:'POST',headers:{Authorization:'Bearer '+link.token}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{d.querySelector('.link-code').textContent=j.code.slice(0,4)+' '+j.code.slice(4);}).catch(()=>{d.querySelector('.link-code').textContent='The code could not be made. Try again in a moment.';});}
+    if(b.hasAttribute('data-iphone-link')){const link=window.Concentr8.connection(),d=P.open('Link iPhone app','<p class="detail-note">Open the Concentr8 app on your iPhone, tap "Link with code" and type this code. It works once, for 10 minutes.</p><p class="link-code" role="status" aria-live="polite">…</p>');fetch(link.url+'/api/link-code',{method:'POST',headers:{Authorization:'Bearer '+link.token}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{d.querySelector('.link-code').textContent=j.code;}).catch(()=>{d.querySelector('.link-code').textContent='The code could not be made. Try again in a moment.';});}
     if(b.hasAttribute('data-tool-open'))P.go('Toolbox',b.dataset.toolOpen);
     if(b.hasAttribute('data-product-voice')){setAgent(true);document.querySelector('#agent [data-voice]')?.click();}
     if(b.hasAttribute('data-tools-start'))FocusUI.setup({taskId:P.currentTask()?.id,selected:P.chosen(),origin:'Toolbox'});
@@ -2244,7 +2249,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 })();
 
 </script>
-  <script src="calendar-tools.js?v=20261209"></script>
+  <script src="calendar-tools.js?v=20261216"></script>
   <script data-source="calendar.js">
 (() => {
   const store=window.Articul8;
@@ -2698,13 +2703,15 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 })();
 
 </script>
-  <script src="concentr8-google-calendar.js?v=20261209"></script>
-<script src="concentr8-signin.js?v=20261209"></script>
-<script src="concentr8-sync.js?v=20261209"></script>
-<script src="concentr8-flow.js?v=20261209"></script>
-<script src="concentr8-courses.js?v=20261209"></script>
-<script src="onboarding.js?v=20261209"></script>
-<script src="task-placement.js?v=20261209"></script>
+  <script src="concentr8-google-calendar.js?v=20261216"></script>
+<script src="concentr8-signin.js?v=20261216"></script>
+<script src="concentr8-sync.js?v=20261216"></script>
+<script src="concentr8-flow.js?v=20261216"></script>
+<script src="concentr8-courses.js?v=20261216"></script>
+<script src="concentr8-session.js?v=20261216"></script>
+<script src="onboarding.js?v=20261216"></script>
+  <script src="concentr8-demo-stage.js?v=20261216"></script>
+<script src="task-placement.js?v=20261216"></script>
   <script data-source="elevenlabs.js">
 /* Optional ElevenLabs voice through the Concentr8 server. ON by default.
    ?api=http://localhost:8000 uses another address (remembered), ?api=off turns it
@@ -3408,9 +3415,9 @@ function setAgent(open, focusInput=true) {
   function render(path){if(people.some(p=>p.id===path))hostId=path;const person=host(),a=S.state.activeSession,ongoing=a&&a.status!=='review';const peers=[person,...people.filter(p=>p.id!==person.id),{id:'you',name:S.state.profile.name||'You',task:P.currentTask()?.title||'Your focus task'}];return T.heading('Focus room',ongoing?`<span data-room-time></span><button class="wire-button" type="button" data-room-finish>End focus</button>`:a?.status==='review'?'<button class="wire-button" type="button" data-room-summary>View summary</button>':'<button class="wire-button solid" type="button" data-room-start>Start focus</button>',returnPage,returnPage==='Toolbox'?'body':'').replace('detail-heading','detail-heading room-heading')+`${shareStream?'<div class="room-share-preview"><video data-share-video autoplay muted playsinline></video></div>':''}${videoOpen?videoFrame(person):`<section class="room-grid">${peers.map(p=>`<article class="room-person"><div class="camera-frame"><span class="camera-initial">${E(p.name[0].toUpperCase())}</span>${face(p)}${clip(p)}${p.id==='you'?`<video data-self-video autoplay muted playsinline ${cameraStream?'':'hidden'}></video>`:''}</div><h2>${E(p.name)}</h2><p title="${E(p.task)}">${E(p.task)}</p></article>`).join('')}</section>`}<div class="room-toolbar"><button type="button" data-room-video aria-pressed="${videoOpen}">${T.icon('people',28)}<span>${videoOpen?'Leave video':'Video room'}</span></button><button type="button" data-room-share aria-pressed="${!!shareStream}">${T.icon('screen',28)}<span>${shareStream?'Stop sharing':'Share screen'}</span></button><button type="button" data-room-discussion aria-pressed="${discussion}">${T.icon('chat',28)}<span>Discussion</span></button><button type="button" data-room-settings>${T.icon('settings',28)}<span>Settings</span></button><button type="button" data-room-mic aria-pressed="${!!micStream}" aria-label="${micStream?'Mute microphone':'Unmute microphone'}">${T.icon(micStream?'mic':'muted',28)}<span>${micStream?'Mute':'Unmute'}</span></button></div>${discussion?`<aside class="room-discussion" aria-label="Discussion"><header><h2>Discussion</h2>${T.button('data-room-discussion','Close discussion','close')}</header><div class="room-chat-log">${chats()}</div><form id="room-chat"><input aria-label="Discussion message" placeholder="Message" maxlength="2000" required><button class="icon-button" type="submit" aria-label="Send message">${T.icon('arrow')}</button></form></aside>`:''}`;}
   function mount(){const self=document.querySelector('[data-self-video]');if(self&&cameraStream){self.srcObject=cameraStream;self.play().catch(()=>{});}const share=document.querySelector('[data-share-video]');if(share&&shareStream){share.srcObject=shareStream;share.play().catch(()=>{});}const log=document.querySelector('.room-chat-log');if(log)log.scrollTop=log.scrollHeight;paint();}
   function stopStream(stream){stream?.getTracks().forEach(t=>t.stop());}
-  // Video rooms (CON-70): the call itself runs in a Jitsi frame, so no video passes through Concentr8. The room name is fixed per host,
+  // Video rooms (CON-70): the call itself runs in a Jitsi frame, so no video passes through Concentr8. meet.jit.si asks for a moderator login and open servers refuse to be framed, so the room opens in its own tab on meet.ffmuc.net (ADR 0066). The room name is fixed per host,
   // so everyone who opens this room lands in the same call. TODO: a private room name per student group once teams exist.
-  const videoFrame=person=>'<iframe class="room-video" title="Video room" src="https://meet.jit.si/Concentr8-focus#config.prejoinPageEnabled=false&interfaceConfig.MOBILE_APP_PROMO=false" allow="camera; microphone; display-capture; fullscreen" referrerpolicy="no-referrer"></iframe>';
+  const videoFrame=person=>'<div class="room-video room-video-link"><p>The video call opens in its own tab, so you can keep this timer in view.</p><a class="wire-button solid" target="_blank" rel="noopener noreferrer" href="https://meet.ffmuc.net/Concentr8-focus#userInfo.displayName='+encodeURIComponent(JSON.stringify((window.Articul8.state.profile.name||'Student').split(' ')[0]))+'&config.prejoinConfig.enabled=false&config.prejoinPageEnabled=false">Open video room</a></div>';
   function leave(){mediaEpoch++;stopStream(cameraStream);stopStream(micStream);stopStream(shareStream);cameraStream=micStream=shareStream=null;discussion=false;videoOpen=false;}
   async function toggleMedia(kind){const token=mediaEpoch;if(kind==='camera'&&cameraStream){stopStream(cameraStream);cameraStream=null;T.redraw();settings();return;}if(kind==='mic'&&micStream){stopStream(micStream);micStream=null;T.redraw();return;}if(kind==='screen'&&shareStream){stopStream(shareStream);shareStream=null;T.redraw();return;}
     if(!navigator.mediaDevices){announce('Media capture is unavailable in this browser.');return;}try{const stream=kind==='screen'?await navigator.mediaDevices.getDisplayMedia({video:true,audio:false}):await navigator.mediaDevices.getUserMedia(kind==='camera'?{video:true,audio:false}:{audio:true,video:false});if(token!==mediaEpoch||!here()){stopStream(stream);return;}if(kind==='camera')cameraStream=stream;else if(kind==='mic')micStream=stream;else shareStream=stream;stream.getTracks().forEach(track=>track.onended=()=>{if(kind==='camera')cameraStream=null;else if(kind==='mic')micStream=null;else shareStream=null;if(here())T.redraw();});T.redraw();if(kind==='camera')settings();}catch(e){announce(e.name==='NotAllowedError'?'Permission was not granted.':'This device could not be opened.');}}
@@ -3471,7 +3478,7 @@ ${tile(P.icon(P.paths.timer,22),d.sessions.length,'Focus sessions')}${tile(P.ico
 })();
 
 </script>
-<script src="home-next.js?v=20261209"></script>
+<script src="home-next.js?v=20261216"></script>
   <script data-source="pages.js">
 (() => {
   const content=document.getElementById('page-content'),app=document.querySelector('.app'),home=document.querySelector('.workspace');
