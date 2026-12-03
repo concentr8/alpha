@@ -25,7 +25,12 @@ Changed 2026-12-03 (ADR 0068): no bear, no phone preview. The phone is shown wit
 Alt+9 skips the breathing, the focus time or the room countdown, so a take can be shortened. Alt+0 starts over.
 Scenes can be played in any order, so a mistake is cut and replayed, not redone from the start.
 
-## The iPhone part (plan, not built)
+## The iPhone part (added 2026-12-03)
+In the Mac demo (no phone drawing): the connect scene has an "iPhone" row, a chip "iPhone synced, 5 apps shielded" stays top right while a
+session runs, and the block banner says "Your iPhone shields it too". These are demo texts only. Cut to the real phone at these points:
+after "ok do it" (the session follows on the phone) and right after the Mac block (open a blocked app on the phone, the shield shows).
+
+### The real phone (plan, not built)
 Jonas shows the real iPhone with Apple iPhone Mirroring or screen sharing. Nothing is drawn in the demo for it. To keep it repeatable:
 1. Before filming: install the iOS app, sign in with the same demo account on the phone and the Mac (the shared session of ADR 0065
    needs an account), pick the apps to block on the phone once.

@@ -2,6 +2,7 @@
    Purpose: the staged demo for the product video. It only runs for a link ending in ?demo=video (the Demo app opens that link).
    It plays the story: sign in, connect Google Calendar and bCourses, ask the chat for ten minutes, breathing, a focus session
    with blocking, an "I can't focus" call, the focus room with a countdown, a celebration and a Report with seeded insights.
+   An iPhone chip says the phone follows the session; the real phone is filmed with screen sharing.
    Everything is fake data, nothing leaves the computer. The call here is a simulation, the real call is the server feature.
    Called by: frontend/index.html (script tag after onboarding.js) and frontend/test/demo-stage.test.js (pure parts in Node).
    Calls: window.Concentr8Demo (staged, todos), window.Articul8 (state, change, upsertTask, saveEvent, reset), window.FocusUI.start/advance/finish,
@@ -20,9 +21,11 @@
   const FIRST_LINE = 'Hey, I have ten minutes. What can I do?';
   const SECOND_LINE = 'ok do it';
 
+  // The iPhone row is as fake as the others. The real phone is shown with screen sharing (docs/plans/demo-video.md).
   const CONNECTORS = [
     { id: 'google', name: 'Google Calendar', detail: 'Your events and free time' },
     { id: 'bcourses', name: 'bCourses', detail: 'Courses and assignments (demo account)' },
+    { id: 'iphone', name: 'iPhone', detail: 'Shield distracting apps on your phone too' },
   ];
 
   // What the import shows after both are connected, in order. ms is how long a line spins before it gets its check mark.
@@ -125,7 +128,7 @@
       .demo-card input{width:100%;padding:12px 14px;border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface);font-size:var(--text-md)}
       .demo-primary{min-height:var(--size-main);padding:0 var(--space-6);border:1px solid var(--action-border);border-radius:var(--radius-control);background:var(--action);color:var(--action-ink);font-weight:var(--weight-medium);font-size:var(--text-md)}
       .demo-primary:hover{background:var(--action-hover)}
-      .demo-secondary{min-height:40px;padding:0 var(--space-5);border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface);font-size:var(--text-md)}
+      .demo-secondary{min-height:40px;white-space:nowrap;padding:0 var(--space-5);border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface);font-size:var(--text-md)}
       .demo-secondary[disabled]{color:var(--muted)}
       .demo-lines{width:100%;display:grid;gap:var(--space-3);text-align:left;margin:var(--space-3) 0}
       .demo-line{display:flex;align-items:center;gap:var(--space-3);font-size:var(--text-md);opacity:.35;transition:opacity var(--dur-base)}
@@ -140,6 +143,8 @@
       .demo-connect-row .demo-secondary{margin-left:auto}
       .demo-connect-row.linked .demo-secondary{border-color:var(--action);color:var(--action)}
       #demo-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:var(--radius-panel);font-size:var(--text-md);box-shadow:0 6px 20px var(--shadow-color)}
+      #demo-iphone{position:fixed;top:16px;right:20px;z-index:60;display:flex;align-items:center;gap:var(--space-2);padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface);font-size:var(--text-sm);box-shadow:0 2px 10px var(--shadow-color)}
+      #demo-iphone::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--progress)}
       #demo-help{position:fixed;right:92px;bottom:20px;z-index:60;min-height:44px;padding:0 var(--space-5);border:1px solid var(--control);border-radius:var(--radius-pill);background:var(--surface);box-shadow:0 2px 10px var(--shadow-color);font-size:var(--text-md)}
       #demo-help:hover{border-color:var(--action)}
       .demo-avatar{width:84px;height:84px;border-radius:50%;background:var(--action);color:var(--action-ink);display:grid;place-items:center;font-size:32px;font-weight:var(--weight-bold);position:relative}
@@ -256,7 +261,7 @@
     function onBlock(target) {
       blocksToday += 1;
       const a = app().state.activeSession;
-      toast(`Closed ${target || 'That site'}. Back to "${a ? a.taskTitle : 'your work'}".`, 4500);
+      toast(`Closed ${target || 'That site'}. Back to "${a ? a.taskTitle : 'your work'}". Your iPhone shields it too.`, 4500);
     }
 
     // ----- The "I can't focus" button, only while the focus phase runs -----
@@ -267,6 +272,16 @@
       const a = app() && app().state.activeSession;
       const phase = a && a.phases && a.phases[a.index];
       help.hidden = !(a && a.status === 'running' && phase && phase.kind === 'focus' && !scene && !roomTimer);
+    }
+
+    // ----- The iPhone chip: tells the viewer the phone follows the session. The phone itself is filmed with screen sharing. -----
+    const phoneChip = el('div', '', ''); phoneChip.id = 'demo-iphone'; phoneChip.hidden = true; phoneChip.setAttribute('role', 'status');
+    doc.body.append(phoneChip);
+    function paintPhoneChip() {
+      const a = app() && app().state.activeSession;
+      const on = Boolean(a && a.status !== 'review') && !scene && !roomTimer;
+      phoneChip.hidden = !on;
+      if (on) phoneChip.textContent = `iPhone synced · ${(app().state.tools.blockedApps || []).length} apps shielded`;
     }
 
     // ----- The call (simulated) -----
@@ -397,7 +412,7 @@
       let fresh = true;
       try { fresh = win.sessionStorage.getItem('concentr8-demo-stage-v2') !== '1'; win.sessionStorage.setItem('concentr8-demo-stage-v2', '1'); } catch (_) { /* then every load starts over */ }
       if (fresh) { app().reset(); seedSettings(); showSignIn(); }
-      setInterval(() => { paintHelp(); paintInsights(); }, 300);
+      setInterval(() => { paintHelp(); paintPhoneChip(); paintInsights(); }, 300);
     }
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', begin); else begin();
     win.Concentr8DemoStage = { run, onBlock };
