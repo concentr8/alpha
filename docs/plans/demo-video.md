@@ -20,7 +20,7 @@ Changed 2026-12-03 (ADR 0068): no bear, no phone preview. The phone is shown wit
 | 2:45 | Call | Press "I can't focus". Concentr8 calls: "That was good, it happens. Hop into a body doubling room." You say yes. | button, or Alt+6 |
 | 3:30 | Focus room | Classmates, your tile, a countdown that runs down. | opens by itself (Alt+7) |
 | 4:15 | Celebration | "Great, your study today" with a drawn check mark and confetti. | when the countdown ends (Alt+8) |
-| 4:30 | Report | "What the AI noticed": "It always helps you when you take a breath: 22 minutes against 10." | See your report |
+| 4:30 | Report | Diagrams, not text: boxes with arrows (Breathing 1 min, Body doubling 25 min, Break, then the suggestion for tomorrow), bars for breathing, body doubling and time of day, one short line at the bottom. | See your report |
 
 Alt+9 skips the breathing, the focus time or the room countdown, so a take can be shortened. Alt+0 starts over.
 Scenes can be played in any order, so a mistake is cut and replayed, not redone from the start.

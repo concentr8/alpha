@@ -63,37 +63,42 @@
   // The week before the video: six earlier sessions with fixed numbers. breathing says if the student breathed first.
   // Why fixed: the Report must read the same in every take. Times are Pacific winter time, like the app's day borders.
   const SEEDED_WEEK = [
-    { back: 6, hour: 9, min: 24, breathing: true, task: 'Microeconomics Homework 2' },
-    { back: 5, hour: 20, min: 9, breathing: false, task: 'Rhetoric Essay 2: Persuasive Writing' },
-    { back: 4, hour: 10, min: 27, breathing: true, task: 'Computer Vision Project: Object Detection' },
-    { back: 3, hour: 21, min: 8, breathing: false, task: 'Microeconomics Homework 2' },
-    { back: 2, hour: 9, min: 22, breathing: true, task: 'Computer Vision Project: Object Detection' },
-    { back: 1, hour: 15, min: 12, breathing: false, task: 'Rhetoric Essay 2: Persuasive Writing' },
+    { back: 6, hour: 9, min: 24, breathing: true, kind: 'focus', task: 'Microeconomics Homework 2' },
+    { back: 5, hour: 20, min: 9, breathing: false, kind: 'focus', task: 'Rhetoric Essay 2: Persuasive Writing' },
+    { back: 4, hour: 10, min: 27, breathing: true, kind: 'room', task: 'Computer Vision Project: Object Detection' },
+    { back: 3, hour: 21, min: 8, breathing: false, kind: 'focus', task: 'Microeconomics Homework 2' },
+    { back: 2, hour: 9, min: 22, breathing: true, kind: 'room', task: 'Computer Vision Project: Object Detection' },
+    { back: 1, hour: 15, min: 12, breathing: false, kind: 'focus', task: 'Rhetoric Essay 2: Persuasive Writing' },
   ];
 
   function seedSessions(today) {
     return SEEDED_WEEK.map((s, i) => {
       const day = addDays(today, -s.back);
       const startedAt = Date.parse(`${day}T${String(s.hour).padStart(2, '0')}:00:00-08:00`);
-      return { id: `demo-week-${i}`, taskId: '', taskTitle: s.task, startedAt, finishedAt: startedAt + s.min * 60000, focusMs: s.min * 60000, steps: [], breathing: s.breathing };
+      return { id: `demo-week-${i}`, taskId: '', taskTitle: s.task, startedAt, finishedAt: startedAt + s.min * 60000, focusMs: s.min * 60000, steps: [], breathing: s.breathing, kind: s.kind };
     });
   }
 
-  // The "what went well / what did not" lines of the Report, worked out from the sessions so the numbers always agree with the charts.
+  // The Report diagrams, worked out from the sessions so the numbers always agree with the charts.
+  // kind is "focus" (alone) or "room" (body doubling). Returns numbers and box chains only, the drawing is in mount().
   function insights(records) {
     const avg = (list) => (list.length ? Math.round(list.reduce((n, r) => n + r.focusMs, 0) / list.length / 60000) : 0);
-    const withBreath = records.filter((r) => r.breathing);
-    const without = records.filter((r) => !r.breathing);
     const hourOf = (r) => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).format(new Date(r.startedAt)));
-    const morning = records.filter((r) => hourOf(r) < 12);
-    const evening = records.filter((r) => hourOf(r) >= 18);
-    const well = [];
-    const worse = [];
-    if (withBreath.length && without.length) well.push(`It always helps you when you take a breath: sessions that start with breathing last ${avg(withBreath)} minutes, the others ${avg(without)}.`);
-    if (morning.length) well.push(`Mornings are your best time: ${avg(morning)} minutes on average.`);
-    if (evening.length) worse.push(`Evening sessions end early: ${avg(evening)} minutes on average.`);
-    if (without.length) worse.push(`${without.length} of ${records.length} sessions started without a breathing exercise, and they were your shortest.`);
-    return { well, worse };
+    const bands = [
+      { label: 'Morning', list: records.filter((r) => hourOf(r) < 12) },
+      { label: 'Afternoon', list: records.filter((r) => hourOf(r) >= 12 && hourOf(r) < 18) },
+      { label: 'Evening', list: records.filter((r) => hourOf(r) >= 18) },
+    ].map((b) => ({ label: b.label, avg: avg(b.list), count: b.list.length })).filter((b) => b.count);
+    const best = bands.reduce((top, b) => (!top || b.avg > top.avg ? b : top), null);
+    const room = avg(records.filter((r) => r.kind === 'room'));
+    const bars = {
+      breathing: [{ label: 'With breathing', value: avg(records.filter((r) => r.breathing)), tone: 'breathing' }, { label: 'Without', value: avg(records.filter((r) => !r.breathing)), tone: 'break' }],
+      mode: [{ label: 'Body doubling', value: room, tone: 'room' }, { label: 'Alone', value: avg(records.filter((r) => r.kind !== 'room')), tone: 'focus' }],
+      bands: bands.map((b) => ({ label: b.label, value: b.avg, tone: b.label === (best && best.label) ? 'focus' : 'break' })),
+    };
+    const pattern = [{ tone: 'breathing', title: 'Breathing exercise', min: 1 }, { tone: 'room', title: 'Body doubling', min: room }, { tone: 'break', title: 'Break', min: 5 }];
+    const next = [...pattern, { tone: 'focus', title: 'Focus alone', min: 25 }];
+    return { bars, pattern, next, when: best ? best.label.toLowerCase() : 'morning', sentence: 'It always helps you when you take a breath.' };
   }
 
   const api = { CONNECTORS, IMPORT_LINES, COURSES, CALL_SCRIPT, DEMO_FOCUS_MINUTES, ROOM_SECONDS, FIRST_LINE, SECOND_LINE, importPlan, seedSessions, insights, clock, mount };
@@ -156,9 +161,21 @@
       .demo-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
       .demo-confetti i{position:absolute;top:-20px;width:9px;height:16px;border-radius:2px;animation:demo-fall 3.2s ease-in forwards}
       @keyframes demo-fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
-      .demo-insights{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6);text-align:left}
-      .demo-insights h3{font-size:var(--text-md);font-weight:var(--weight-medium);margin-bottom:var(--space-2)}
-      .demo-insights ul{display:grid;gap:var(--space-2);padding-left:var(--space-5);color:var(--muted)}
+      .demo-flow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-3)}
+      .demo-arrow{width:32px;height:16px;color:var(--control);flex-shrink:0}
+      .demo-box{display:grid;gap:2px;min-width:140px;padding:var(--space-3) var(--space-4);border-radius:var(--radius-panel);border:1px solid var(--line)}
+      .demo-box span{font-size:var(--text-sm)}.demo-box strong{font-size:var(--text-lg);font-weight:var(--weight-medium)}
+      .tone-breathing{background:var(--progress-soft);color:var(--ink)}
+      .tone-focus{background:var(--action);color:var(--action-ink)}
+      .tone-room{background:var(--ink);color:var(--bg)}
+      .tone-break{background:var(--surface-muted);color:var(--ink)}
+      .demo-next{border-color:var(--action)}
+      .demo-bars{display:grid;gap:var(--space-3);margin-top:var(--space-3)}
+      .demo-bar{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:var(--space-3);font-size:var(--text-sm)}
+      .demo-bar .track{height:18px;border-radius:var(--radius-pill);background:var(--surface-muted);overflow:hidden}
+      .demo-bar .track i{display:block;height:100%;border-radius:var(--radius-pill)}
+      .demo-bar strong{text-align:right;font-weight:var(--weight-medium)}
+      .demo-line-last{grid-column:1/-1;color:var(--muted);font-size:var(--text-sm)}
       #demo-director{position:fixed;left:12px;bottom:12px;z-index:95;background:var(--surface);border:1px solid var(--control);border-radius:var(--radius-panel);padding:10px;display:grid;gap:6px;font-size:var(--text-sm)}
       #demo-director button{text-align:left;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:4px 10px}
     `);
@@ -306,13 +323,13 @@
     // ----- Celebration, then the Report -----
     // The real session of the take is only seconds long, so the Report gets one believable session of today instead.
     function recordToday() {
-      const minutes = 14;
+      const minutes = 25;
       const now = Date.now();
       const first = (demo.todos[0].steps || [])[0] || 'First step';
       app().change((st) => {
         st.sessions = st.sessions.filter((r) => r.id !== 'demo-today' && !String(r.id).startsWith('demo-week-') && !(r.finishedAt > now - 3600000));
         st.sessions.push(...seedSessions(localDate()));
-        st.sessions.push({ id: 'demo-today', taskId: '', taskTitle: demo.todos[0].title, startedAt: now - minutes * 60000, finishedAt: now, focusMs: minutes * 60000, steps: [{ id: 'demo-step', text: first }], breathing: true });
+        st.sessions.push({ id: 'demo-today', taskId: '', taskTitle: demo.todos[0].title, startedAt: now - minutes * 60000, finishedAt: now, focusMs: minutes * 60000, steps: [{ id: 'demo-step', text: first }], breathing: true, kind: 'room' });
         if (st.activeSession && st.activeSession.status === 'review') st.activeSession = null;
       }, 'sessions');
       return minutes;
@@ -335,17 +352,27 @@
       go.focus();
     }
 
-    // ----- Report: what went well and what did not, worked out from the seeded sessions -----
+    // ----- Report: diagrams, no walls of text. Boxes joined by arrows, coloured bars, one short line at the bottom. -----
+    const arrow = '<svg class="demo-arrow" viewBox="0 0 32 16" aria-hidden="true"><path d="M2 8h24M20 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const flow = (steps) => `<div class="demo-flow">${steps.map((st, i) => `${i ? arrow : ''}<div class="demo-box tone-${st.tone}"><span>${esc(st.title)}</span><strong>${st.min} min</strong></div>`).join('')}</div>`;
+    const bars = (items) => { const max = Math.max(1, ...items.map((b) => b.value)); return `<div class="demo-bars">${items.map((b) => `<div class="demo-bar"><span>${esc(b.label)}</span><div class="track"><i class="tone-${b.tone}" style="width:${Math.round(b.value / max * 100)}%"></i></div><strong>${b.value} min</strong></div>`).join('')}</div>`; };
     function paintInsights() {
       const grid = $('.report-grid');
       if (!grid || $('#demo-insights')) return;
       const records = app().state.sessions.filter((r) => typeof r.breathing === 'boolean');
       if (!records.length) return;
-      const { well, worse } = insights(records);
-      const list = (items) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-      const card = el('section', 'report-card report-wide', `<h2>What the AI noticed</h2><div class="demo-insights"><div><h3>Went well</h3>${list(well)}</div><div><h3>Could be better</h3>${list(worse)}</div></div>`);
-      card.id = 'demo-insights';
-      grid.prepend(card);
+      const d = insights(records);
+      const card = el('div', '', `
+        <section class="report-card report-wide"><h2>What works for you</h2>${flow(d.pattern)}</section>
+        <section class="report-card report-wide demo-next"><h2>Suggested for tomorrow ${esc(d.when)}</h2>${flow(d.next)}</section>
+        <section class="report-card"><h2>Breathing first</h2>${bars(d.bars.breathing)}</section>
+        <section class="report-card"><h2>Body doubling or alone</h2>${bars(d.bars.mode)}</section>
+        <section class="report-card report-wide"><h2>Time of day</h2>${bars(d.bars.bands)}</section>
+        `);
+      grid.prepend(...card.children);
+      // The one sentence goes to the very bottom, small. The marker tells the next tick that the diagrams are already there.
+      const last = el('p', 'demo-line-last', esc(d.sentence)); last.id = 'demo-insights';
+      grid.append(last);
     }
 
     // ----- Director -----
