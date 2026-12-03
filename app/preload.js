@@ -6,6 +6,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('concentr8Desktop', {
   platform: process.platform,
+  // Why argv: the packaged Demo app is told apart by main.js; the page only needs to know it to show demo-only help.
+  demo: process.argv.includes('--demo') || process.argv.includes('--c8-demo-app'),
   start: (input) => ipcRenderer.invoke('concentr8:start', input),
   stop: () => ipcRenderer.invoke('concentr8:stop'),
   pause: (value) => ipcRenderer.invoke('concentr8:pause', value),

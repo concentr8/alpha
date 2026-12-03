@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { classify } = require('../desktop/rules');
-const { rulesFromNames } = require('../desktop/apps');
+const { rulesFromNames, DEMO_BLOCK_NAMES } = require('../desktop/apps');
 const { createMacPlatform, asString } = require('../desktop/platform');
 const { judgeActivity, createCachedJudge, createServerAsker, usefulLocation } = require('../desktop/relevance');
 const { createBlocker, isRestorableUrl } = require('../desktop/blocker');
@@ -202,4 +202,46 @@ test('only web addresses go to the default browser (ADR 0035)', () => {
   assert.equal(opensInBrowser('file:///etc/passwd'), false);
   assert.equal(opensInBrowser('javascript:alert(1)'), false);
   assert.equal(opensInBrowser(''), false);
+});
+
+// Demo mode (docs/plans/demo-video.md): the block must happen at the first sighting, with no warning and no waiting.
+const demoRig = (activities) => {
+  const closed = [];
+  const notes = [];
+  const platform = {
+    supported: true,
+    activity: async () => ({ at: 0, url: null, title: null, ...activities.shift() }),
+    closeTab: async () => { closed.push('tab'); return true; },
+    redirect: async (_app, url) => { closed.push(url); return true; },
+    hideApp: async () => true,
+  };
+  const blocker = createBlocker({ platform, judge: null, notify: (title) => notes.push(title), onChange: () => {}, now: () => 0 });
+  return { blocker, closed, notes };
+};
+
+test('demo mode closes a distraction at the first sighting, without a warning', async () => {
+  const { blocker, closed, notes } = demoRig([
+    { app: 'Google Chrome', url: 'https://docs.google.com/document/d/1', title: 'Report' },
+    { app: 'Google Chrome', url: 'https://www.youtube.com/watch?v=1', title: 'Cats' },
+  ]);
+  await blocker.start({ task: 'Computer Vision Project', names: [], aiCheck: false, demo: true });
+  await blocker.tick();
+  blocker.stop();
+  assert.deepEqual(closed, ['https://docs.google.com/document/d/1']);
+  assert.deepEqual(notes, ['Closed youtube.com']);
+});
+
+test('without demo mode the same distraction still gets a warning first', async () => {
+  const { blocker, closed, notes } = demoRig([{ app: 'Google Chrome', url: 'https://www.youtube.com/watch?v=1', title: 'Cats' }]);
+  await blocker.start({ task: 'Computer Vision Project', names: ['YouTube'], aiCheck: false });
+  blocker.stop();
+  assert.deepEqual(closed, []);
+  assert.match(notes[0], /^Back to:/);
+});
+
+test('the demo list blocks well-known sites although the student listed nothing', () => {
+  const demoRules = rulesFromNames(DEMO_BLOCK_NAMES);
+  assert.equal(classify(ctx({ app: 'Google Chrome', url: 'https://www.instagram.com/' }), demoRules).kind, 'distraction');
+  assert.equal(classify(ctx({ app: 'Google Chrome', url: 'https://www.netflix.com/browse' }), demoRules).kind, 'distraction');
+  assert.equal(classify(ctx({ app: 'Google Chrome', url: 'https://github.com/cs188/project' }), demoRules).kind, 'neutral');
 });

@@ -1,0 +1,74 @@
+# Purpose: builds the DEMO app for the product video: "Concentr8 Demo" for Mac (.dmg) and Windows (.exe), and publishes it as its
+# own Pre-release (demo-<number>) in this repo. It is never the latest release and never a beta, so the stable download and the beta
+# numbers (app-beta.yml, promote-stable.yml) are not touched.
+# Runs on: "Run workflow" by hand (choose the branch to build). Never on a merge.
+# What the Demo app is: the normal app with the staged story switched on (docs/plans/demo-video.md, ADR 0067): fake sign-in and import,
+# the bear, a phone preview, and a blocker that closes distractions the moment they open. Own app name and id, so it can be installed
+# next to the real Concentr8.
+name: App demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: app-demo
+  cancel-in-progress: false
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { name: mac, os: macos-latest,   script: dist,       files: 'app/release/*.dmg' }
+          - { name: win, os: windows-latest, script: 'dist:win', files: 'app/release/*.exe' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build demo app
+        shell: bash
+        working-directory: app
+        run: |
+          BASE="$(node -p "require('./package.json').version")"
+          npm install
+          # extraMetadata puts "concentr8Demo": true into the packaged package.json; app/main.js reads it.
+          npm run "${{ matrix.script }}" -- \
+            --config.extraMetadata.version="${BASE}-demo.${{ github.run_number }}" \
+            --config.extraMetadata.concentr8Demo=true \
+            --config.productName="Concentr8 Demo" \
+            --config.appId=app.concentr8.demo \
+            --config.artifactName='Concentr8-Demo-${arch}.${ext}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Concentr8-Demo-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish demo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l release
+          {
+            echo "Demo build for the product video. Not for students."
+            echo
+            echo "**Which file?** Mac with Apple chip (M1 or newer): \`Concentr8-Demo-arm64.dmg\`. Mac with Intel chip: \`Concentr8-Demo-x64.dmg\`. Windows: \`Concentr8-Demo-x64.exe\`."
+            echo
+            echo "Everything is fake data and works offline. Sign-in and import are played on screen, distractions are closed at once."
+            echo "First start on a Mac: allow Concentr8 Demo under System Settings, Privacy & Security, Automation (browser and System Events)."
+            echo "Keys: Alt+D shows the director panel, Alt+1 to Alt+6 play the scenes, Alt+0 starts over."
+          } > notes.md
+          gh release create "demo-${{ github.run_number }}" release/* \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --prerelease --latest=false --title "Concentr8 Demo ${{ github.run_number }}" --notes-file notes.md

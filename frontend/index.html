@@ -1532,7 +1532,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
   const cleanEvent = event => ({id:event.id,title:event.title.trim().slice(0,200),kind:event.kind==='deadline'?'deadline':'plan',start:event.start,end:event.kind==='deadline'?event.start:event.end,allDay:event.kind==='deadline'&&event.allDay===true,taskId:typeof event.taskId==='string'?event.taskId:null,notes:typeof event.notes==='string'?event.notes.slice(0,2000):''});
   /* Sample courses, to-dos and calendar blocks only in demo mode (ADR 0048): a new student starts empty and can tell what is theirs (audit A6). */
   const demo = Boolean(window.Concentr8Demo && window.Concentr8Demo.isDemo());
-  const samples = list => demo ? list : [];
+  const samples = list => demo && !window.Concentr8Demo.staged() ? list : []; /* the staged video demo (?demo=video) starts empty and imports the semester on screen, docs/plans/demo-video.md */
   const initial = () => ({
     version: 2, draft: '', collapsed: matchMedia('(max-width:760px)').matches, messages: [], agentEventId:null,
     onboarding:{calendar:'',firstTodo:''},
@@ -2710,6 +2710,7 @@ html[data-theme="contrast"]{--bg:#fff;--surface:#fff;--surface-sunken:#e6e6e6;--
 <script src="concentr8-courses.js?v=20261216"></script>
 <script src="concentr8-session.js?v=20261216"></script>
 <script src="onboarding.js?v=20261216"></script>
+  <script src="concentr8-demo-stage.js?v=20261216"></script>
 <script src="task-placement.js?v=20261216"></script>
   <script data-source="elevenlabs.js">
 /* Optional ElevenLabs voice through the Concentr8 server. ON by default.

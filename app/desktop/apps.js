@@ -21,6 +21,9 @@ const KNOWN = {
   netflix: { apps: ['Netflix'], domains: ['netflix.com'] },
 };
 
+// The list used by the demo app (docs/plans/demo-video.md): the sites most students get lost in, blocked without any setup.
+const DEMO_BLOCK_NAMES = ['YouTube', 'Instagram', 'TikTok', 'Reddit', 'Netflix', 'X', 'Twitch', 'Discord', 'Facebook', 'WhatsApp'];
+
 // Study sites that are never blocked by a domain rule, unless the student blocked that very site on purpose.
 const ALWAYS_ALLOWED = ['docs.google.com', 'overleaf.com', 'github.com', 'localhost', 'instructure.com', 'gradescope.com'];
 
@@ -47,4 +50,4 @@ function rulesFromNames(names) {
   return { blockedApps: [...blockedApps], blockedDomains: [...blockedDomains], allowedDomains };
 }
 
-module.exports = { rulesFromNames };
+module.exports = { rulesFromNames, DEMO_BLOCK_NAMES };
