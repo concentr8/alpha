@@ -11,6 +11,7 @@
   if (root && root.location) root.Concentr8Demo = demo.create(root.location.search, root.sessionStorage);
 })(typeof window === 'undefined' ? null : window, function () {
   const KEY = 'concentr8-demo-v1';
+  const STAGE_KEY = 'concentr8-demo-video-v1'; // ?demo=video: the staged story of the product video (concentr8-demo-stage.js)
   // Why also sessionStorage: sign-in and reloads drop the ?demo from the address, the tab must stay a demo tab.
   const remember = (storage) => { try { storage.setItem(KEY, '1'); } catch (_) { /* then only the address counts */ } };
   const remembered = (storage) => { try { return storage.getItem(KEY) === '1'; } catch (_) { return false; } };
@@ -48,6 +49,9 @@
   function create(search, storage) {
     const active = /[?&]demo(=|&|$)/.test(search || '') || remembered(storage);
     if (active) remember(storage);
+    // Why also remembered: a reload drops ?demo=video from the address, the tab must stay in the staged story.
+    const staged = /[?&]demo=video(&|$)/.test(search || '') || (active && (() => { try { return storage.getItem(STAGE_KEY) === '1'; } catch (_) { return false; } })());
+    if (staged) { try { storage.setItem(STAGE_KEY, '1'); } catch (_) { /* then only the address counts */ } }
     // reply: the fixed answer when the student's last message asks where to start, else null (the normal chat answers).
     function reply(messages, today) {
       if (!active) return null;
@@ -58,7 +62,7 @@
       }));
       return { reply: REPLY, actions };
     }
-    return { isDemo: () => active, reply };
+    return { isDemo: () => active, staged: () => staged, todos: TODOS, reply };
   }
 
   return { create, TODOS };

@@ -6,6 +6,11 @@ const path = require('node:path');
 const { setupBridge } = require('./desktop/bridge');
 const { opensInBrowser } = require('./desktop/links');
 
+// Why two ways: `Concentr8 --demo-video` for tries from a terminal, and "concentr8Demo" in package.json for the packaged Demo app
+// (app-demo.yml sets it), which is opened by double click and cannot take a flag. `--demo` alone is the old plain demo (ADR 0042).
+const STAGED = process.argv.includes('--demo-video') || ['true', true].includes(require('./package.json').concentr8Demo);
+const DEMO = STAGED || process.argv.includes('--demo');
+
 // Why two places: when the app is packaged, electron-builder copies frontend/ next to the app
 // (see "extraResources" in package.json). When started from the repo, we use the folder itself.
 function frontendFile() {
@@ -18,10 +23,10 @@ function openWindow() {
     width: 1280,
     height: 860,
     minWidth: 760, // the frontend has a minimum width of 760px (docs/design.md)
-    webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') },
+    webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js'), additionalArguments: DEMO ? ['--c8-demo-app'] : [] },
   });
   // Why: `Concentr8 --demo` opens the demo without Google sign-in (ADR 0042); the page reads ?demo.
-  win.loadFile(frontendFile(), process.argv.includes('--demo') ? { query: { demo: '1' } } : undefined);
+  win.loadFile(frontendFile(), DEMO ? { query: { demo: STAGED ? 'video' : '1' } } : undefined);
 
   // Why: links to other sites open in the normal browser, so the app window never leaves the app. This includes the Google
   // sign-in (ADR 0035). Empty windows ("about:blank") are refused quietly, so the page knows it must use the browser.
@@ -32,7 +37,7 @@ function openWindow() {
 }
 
 app.whenReady().then(() => {
-  setupBridge({ ipcMain, Notification, getWindow: () => BrowserWindow.getAllWindows()[0] });
+  setupBridge({ ipcMain, Notification, getWindow: () => BrowserWindow.getAllWindows()[0], demo: DEMO });
   openWindow();
   // Why: on a Mac, clicking the dock icon after closing the window should bring the window back.
   app.on('activate', () => {

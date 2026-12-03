@@ -86,7 +86,7 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | app/desktop/platform.js | Reads the front program and browser tab, closes tabs, hides apps (AppleScript, Mac only) | New (ported) |
 | app/desktop/platform-other.js | Same as platform.js for Windows (PowerShell) and Linux (xdotool, X11): program and window title, Ctrl+W, minimize | New |
 | app/desktop/relevance.js | Plain rules first, then the AI check through the server (`/api/relevance`) | New (ported) |
-| app/desktop/blocker.js | The focus loop: warn, wait 15 seconds, close, go back to the last work page | New (ported) |
+| app/desktop/blocker.js | The focus loop: warn, wait 15 seconds, close, go back to the last work page. Demo mode (Demo app only, ADR 0067): close at the first sighting, look every 0.4 seconds, fixed list of distraction sites | New (ported) |
 | app/desktop/bridge.js | Electron side of the door: starts and stops the blocker, shows notifications | New |
 | app/test/desktop.test.js | Tests for the blocker with a fake screen and clock (`npm test` in app/) | New |
 | frontend/concentr8-blocker.js | Hints and AI switch on the Block App page; starts the blocker during a session (AI generated) | New |
@@ -162,6 +162,12 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | docs/decisions/0042-demo-link-without-google.md | ADR: the one exception to the Google sign-in, for demos | New, proposed |
 | frontend/concentr8-demo.js | Demo mode: `?demo` skips Google sign-in; fixed chat answer with three to-dos and their steps (ADR 0042). AI generated | New |
 | frontend/test/demo.test.js | Tests for demo mode: switch on/off, the fixed answer, due dates | New |
+| frontend/concentr8-demo-stage.js | Staged story of the product video, only with `?demo=video`: sign-in and import played on screen, bear companion, phone preview with shield, director keys (Alt+D, Alt+0 to 6) (ADR 0067). AI generated | New |
+| frontend/test/demo-stage.test.js | Tests: staged switch, bear mood, phone view, import plan | New |
+| .github/workflows/app-demo.yml | Builds "Concentr8 Demo" (Mac, Windows) by hand and publishes it as its own Pre-release `demo-<number>`, never latest, never a beta (ADR 0067) | New |
+| docs/plans/demo-video.md | Plan: demo version for the product video, five minute story, how to run and film it | New, built on Jonas's request |
+| docs/decisions/0067-demo-app-for-the-product-video.md | ADR: separate Demo app, staged demo story, instant blocker | New |
+| docs/evidence/demo-video/ | Screenshots of the staged demo in Chrome (sign-in, import, home, breathing, phone shield, focus room) | New |
 | frontend/task-placement.js | Gives a new to-do a block in the first free slot, with or without Google Calendar (ADR 0041) | New |
 | frontend/test/task-placement.test.js | Tests for placing to-dos: slots, deadlines, waiting for Google, deleted and finished blocks | New |
 | docs/decisions/0038-sign-in-required-on-start.md | ADR: students sign in with Google before the app opens; no guest mode | New |

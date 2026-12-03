@@ -11,7 +11,8 @@ const CHANNELS = { start: 'concentr8:start', stop: 'concentr8:stop', pause: 'con
 // Only an https address of the Concentr8 server is accepted, so the token cannot be sent anywhere else by a bad page.
 const safeServer = (server) => (server && /^https:\/\/[^/\s]+$/.test(server.url || '') && typeof server.token === 'string' ? server : null);
 
-function setupBridge({ ipcMain, Notification, getWindow }) {
+// demo: set by the app itself (app/main.js), never by the page, so only the Demo app blocks instantly.
+function setupBridge({ ipcMain, Notification, getWindow, demo = false }) {
   let server = null;
   const notify = (title, body) => { if (Notification.isSupported()) new Notification({ title, body }).show(); };
   const platform = createPlatform();
@@ -24,7 +25,7 @@ function setupBridge({ ipcMain, Notification, getWindow }) {
 
   ipcMain.handle(CHANNELS.start, (_event, input) => {
     server = safeServer(input && input.server);
-    blocker.start({ task: input && input.task, names: Array.isArray(input && input.names) ? input.names.slice(0, 100) : [], aiCheck: !!(input && input.aiCheck) && !!server });
+    blocker.start({ task: input && input.task, names: Array.isArray(input && input.names) ? input.names.slice(0, 100) : [], aiCheck: !!(input && input.aiCheck) && !!server, demo });
     return blocker.status();
   });
   ipcMain.handle(CHANNELS.stop, () => { blocker.stop(); return blocker.status(); });
