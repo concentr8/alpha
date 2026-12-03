@@ -39,13 +39,15 @@ test('the seeded week is fixed and ends yesterday', () => {
   assert.ok(week[5].startedAt < Date.parse('2026-12-03T00:00:00-08:00'));
 });
 
-test('the insights say breathing helps, with numbers that match the sessions', () => {
-  const { well, worse } = stage.insights(stage.seedSessions('2026-12-03'));
-  assert.match(well[0], /take a breath/);
-  assert.match(well[0], /24 minutes, the others 10/);
-  assert.match(well[1], /Mornings/);
-  assert.match(worse[0], /Evening sessions/);
-  assert.match(worse[1], /3 of 6/);
+test('the insights are numbers and box chains that match the sessions', () => {
+  const d = stage.insights(stage.seedSessions('2026-12-03'));
+  assert.deepEqual(d.bars.breathing.map((b) => b.value), [24, 10]);
+  assert.deepEqual(d.bars.mode.map((b) => b.value), [25, 13]);
+  assert.deepEqual(d.bars.bands.map((b) => b.label), ['Morning', 'Afternoon', 'Evening']);
+  assert.equal(d.when, 'morning');
+  assert.deepEqual(d.pattern.map((s) => s.tone), ['breathing', 'room', 'break']);
+  assert.equal(d.next.length, 4);
+  assert.match(d.sentence, /take a breath/);
 });
 
 test('the call script ends with the room and has both voices', () => {
