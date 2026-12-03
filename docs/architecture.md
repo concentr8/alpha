@@ -101,6 +101,9 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | ios/Concentr8/SessionSync.swift | Phone side of the shared focus session: reads, starts and ends it on the server | New |
 | ios/Concentr8Tests/SessionSyncTests.swift | Tests: reading the shared session from the server's answer | New |
 | frontend/concentr8-session.js | Shares the running focus session with the student's other devices through the server | New |
+| frontend/concentr8-insights.js | Report diagrams (boxes with arrows, bars) from the finished sessions, plus the next-time suggestion | New |
+| frontend/concentr8-session-done.js | "Great, your study today" screen when a focus session ends; notes breathing/room for the Report | New |
+| frontend/test/insights.test.js, frontend/test/session-done.test.js | Tests for the two files above | New |
 | frontend/test/session-sync.test.js | Tests: when the web app sends, follows or ends the shared session | New |
 | server/session.js | The one live focus session per student: clean input, time-out | New |
 | server/test/session.test.js | Tests: session rules and the /api/session routes | New |
