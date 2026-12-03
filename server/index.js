@@ -917,6 +917,10 @@ async function placeCartesiaCall(u, to, opts = {}) {
   if (!key || !agent || !from) {
     throw httpError(500, 'Cartesia is not configured (CARTESIA_API_KEY, CARTESIA_AGENT_ID, CARTESIA_PHONE_NUMBER_ID)');
   }
+  // Why: the number ID looks like ap_..., not like the phone number itself. Mixing them up gives a 400 that says little.
+  if (/^\+?\d{6,}$/.test(String(from))) {
+    throw httpError(500, 'CARTESIA_PHONE_NUMBER_ID is a phone number, but it must be the ID of the number (starts with ap_). Open /api/cartesia/numbers to find it.');
+  }
   const variables = stuck
     ? { user_id: u.id, opening_line: stuckOpeningLine(opts.task), task: opts.task || 'their task' }
     : { user_id: u.id, call_kind: opts.kind || 'morning', opening_line: opts.kind && opts.kind !== 'morning' ? slotOpeningLine(u, opts.kind) : await claudeOpeningLine(u) };
@@ -931,12 +935,36 @@ async function placeCartesiaCall(u, to, opts = {}) {
     signal: AbortSignal.timeout(10_000),
   });
   const body = await res.json().catch(() => ({}));
-  const upstream = (e) => (typeof e === 'string' ? e : e && (e.message || e.detail || JSON.stringify(e)));
-  if (!res.ok) throw httpError(502, `Cartesia: ${upstream(body.message) || upstream(body.error) || upstream(body.detail) || res.status}`);
+  if (!res.ok) {
+    // Why log the whole answer: a bare "400" cannot be fixed. The answer holds no secret (our key is only in the request).
+    console.error('[cartesia] call refused:', res.status, JSON.stringify(body).slice(0, 500));
+    throw httpError(502, `Cartesia ${res.status}: ${cartesiaReason(body)}`);
+  }
   const call = Array.isArray(body.calls) ? body.calls[0] : null;
   // A 200 does not mean the call started: every entry has either an id or an error.
-  if (!call || call.error || !call.agent_call_id) throw httpError(502, `Cartesia: ${(call && upstream(call.error)) || 'the call did not start'}`);
+  if (!call || call.error || !call.agent_call_id) {
+    console.error('[cartesia] call did not start:', JSON.stringify(call || body).slice(0, 500));
+    throw httpError(502, `Cartesia: ${(call && call.error && cartesiaReason(call.error)) || 'the call did not start'}`);
+  }
   return call.agent_call_id;
+}
+
+/**
+ * The reason in a Cartesia error answer, whatever its shape (message, error, detail, title, errors[]), as short plain text.
+ * Why this walks several fields: since API version 2026-03-01 errors are structured JSON, and the old lookup of three
+ * names ended in a bare status code like "400" when the field had another name.
+ */
+function cartesiaReason(body) {
+  if (typeof body === 'string') return body.slice(0, 300);
+  if (!body || typeof body !== 'object') return 'no reason given';
+  for (const key of ['message', 'detail', 'description', 'title', 'error']) {
+    const v = body[key];
+    if (typeof v === 'string' && v) return v.slice(0, 300);
+    if (v && typeof v === 'object') return cartesiaReason(v);
+  }
+  if (Array.isArray(body.errors) && body.errors.length) return body.errors.map(cartesiaReason).join('; ').slice(0, 300);
+  const raw = JSON.stringify(body);
+  return raw === '{}' ? 'no reason given' : raw.slice(0, 300);
 }
 
 /** Telnyx TeXML: https://developers.telnyx.com/api-reference/texml-rest-commands/initiate-an-outbound-call */

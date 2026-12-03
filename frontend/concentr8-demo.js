@@ -46,6 +46,14 @@
   const REPLY = 'Start with the Computer Vision project: it is due first and the biggest. Okay, so these are your to-dos. '
     + 'I added them and broke each one into small steps. Your first step is to open the project description.';
 
+  // The staged story (?demo=video): the two chat lines of the video. Plain regexes, so a slightly different typing still works.
+  const ASKS_TEN_MINUTES = /(ten|10) ?min/i;
+  const SAYS_GO = /^\s*(ok(ay)?|yes|yeah|sure|go|do it|let'?s go)\b/i;
+  const TEN_MINUTES_REPLY = 'With ten minutes, here is what I would do: one minute of breathing to settle in, then a focus sprint on '
+    + '"Computer Vision Project: Object Detection". Your first step is to open the project description and list its three requirements. '
+    + 'I will keep YouTube, Instagram and the other distractions blocked. Shall I start?';
+  const GO_REPLY = 'Starting now. Breathing first, then your focus time. Your blocker is on.';
+
   function create(search, storage) {
     const active = /[?&]demo(=|&|$)/.test(search || '') || remembered(storage);
     if (active) remember(storage);
@@ -56,6 +64,12 @@
     function reply(messages, today) {
       if (!active) return null;
       const last = [...messages].reverse().find((m) => m.role === 'user');
+      if (staged && last && ASKS_TEN_MINUTES.test(last.text)) return { reply: TEN_MINUTES_REPLY, actions: [] };
+      if (staged && last && SAYS_GO.test(last.text)) {
+        // Why a window event: the chat only shows text, the stage (concentr8-demo-stage.js) starts the session when it hears this.
+        if (typeof window !== 'undefined') setTimeout(() => window.dispatchEvent(new window.CustomEvent('concentr8-demo-go')), 1600);
+        return { reply: GO_REPLY, actions: [] };
+      }
       if (!last || !ASKS_WHERE_TO_START.test(last.text)) return null;
       const actions = TODOS.map((t) => ({
         type: 'add_todo', title: t.title, course: t.course, minutes: t.minutes, due: addDays(today, t.in), steps: t.steps,

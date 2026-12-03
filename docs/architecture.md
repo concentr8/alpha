@@ -162,12 +162,14 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | docs/decisions/0042-demo-link-without-google.md | ADR: the one exception to the Google sign-in, for demos | New, proposed |
 | frontend/concentr8-demo.js | Demo mode: `?demo` skips Google sign-in; fixed chat answer with three to-dos and their steps (ADR 0042). AI generated | New |
 | frontend/test/demo.test.js | Tests for demo mode: switch on/off, the fixed answer, due dates | New |
-| frontend/concentr8-demo-stage.js | Staged story of the product video, only with `?demo=video`: sign-in and import played on screen, bear companion, phone preview with shield, director keys (Alt+D, Alt+0 to 6) (ADR 0067). AI generated | New |
-| frontend/test/demo-stage.test.js | Tests: staged switch, bear mood, phone view, import plan | New |
+| frontend/concentr8-demo-stage.js | Staged story of the product video, only with `?demo=video`: sign-in, connect Google Calendar and bCourses, scripted chat, simulated "I can't focus" call, focus room countdown, celebration, seeded Report card, director keys (Alt+D, Alt+0 to 9) (ADR 0068) | Changed |
+| frontend/test/demo-stage.test.js | Tests: staged switch, chat answers, import plan, seeded week, insights, call script | Changed |
 | .github/workflows/app-demo.yml | Builds "Concentr8 Demo" (Mac, Windows) by hand and publishes it as its own Pre-release `demo-<number>`, never latest, never a beta (ADR 0067) | New |
 | docs/plans/demo-video.md | Plan: demo version for the product video, five minute story, how to run and film it | New, built on Jonas's request |
 | docs/decisions/0067-demo-app-for-the-product-video.md | ADR: separate Demo app, staged demo story, instant blocker | New |
-| docs/evidence/demo-video/ | Screenshots of the staged demo in Chrome (sign-in, import, home, breathing, phone shield, focus room) | New |
+| docs/evidence/demo-video/ | Screenshots of the staged demo in Chrome (sign-in, import, home, breathing, phone shield, focus room) | New | (old story, outdated, see demo-story)
+| docs/evidence/demo-story/ | Screenshots of the new demo story in Chrome (connect, chat, breathing, blocker, call, room, celebration, report) | New |
+| docs/decisions/0068-demo-story-with-chat-call-and-report.md | ADR: new demo story, no bear, no phone preview, simulated call, seeded Report | New |
 | frontend/task-placement.js | Gives a new to-do a block in the first free slot, with or without Google Calendar (ADR 0041) | New |
 | frontend/test/task-placement.test.js | Tests for placing to-dos: slots, deadlines, waiting for Google, deleted and finished blocks | New |
 | docs/decisions/0038-sign-in-required-on-start.md | ADR: students sign in with Google before the app opens; no guest mode | New |
