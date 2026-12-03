@@ -103,6 +103,8 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | frontend/concentr8-session.js | Shares the running focus session with the student's other devices through the server | New |
 | frontend/concentr8-insights.js | Report diagrams (boxes with arrows, bars) from the finished sessions, plus the next-time suggestion | New |
 | frontend/concentr8-session-done.js | "Great, your study today" screen when a focus session ends; notes breathing/room for the Report | New |
+| frontend/concentr8-breathing.js | Breathing phase of a focus session shows the Toolbox circle and counts breaths instead of a countdown | New |
+| frontend/test/breathing.test.js | Test for the breath counter | New |
 | frontend/test/insights.test.js, frontend/test/session-done.test.js | Tests for the two files above | New |
 | frontend/test/session-sync.test.js | Tests: when the web app sends, follows or ends the shared session | New |
 | server/session.js | The one live focus session per student: clean input, time-out | New |
