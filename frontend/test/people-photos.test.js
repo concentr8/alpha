@@ -32,10 +32,12 @@ test('clips match the portraits: Adam and Alex do not swap looks, and today in t
   assert.match(html, /\.cal-month-grid button\[aria-current=date\]\{background:var\(--ink\);color:var\(--surface\)\}/);
 });
 
-test('the Focus room row in Courses shows one person with the profile photo, not a moving clip', () => {
-  const row = (html.match(/function classmate\(course\)\{[^\n]*/) || [''])[0];
-  assert.match(row, /class="classmate-row"><span class="avatar">\$\{p\.name\[0\]\}\$\{face\(p\)\}<\/span>/);
-  assert.match(row, /data-room-host="\$\{p\.id\}">Join room</);
-  assert.doesNotMatch(row, /clip\(p\)|<video/);
-  assert.match(html, /<h3>Focus room<\/h3><\/div>'\+BodyRooms\.classmate\(c\.name\)/);
+test('Courses list every classmate: one online with Join room, the others offline, all with the photo and no clip', () => {
+  const list = (html.match(/function classmates\(course\)\{[\s\S]*?\.join\(''\);\}/) || [''])[0];
+  assert.match(list, /F\.pick\(\{count:people\.length,place:F\.placeOf\(course,S\.state\.courses\)\}\)/); // per course and hour, not per visit
+  assert.match(list, /classmate-status online">Online<\/span><button class="wire-button" type="button" data-social="rooms" data-room-host="\$\{p\.id\}">Join room</);
+  assert.match(list, /classmate-row offline"><span class="avatar">\$\{p\.name\[0\]\}\$\{face\(p\)\}<\/span><span>\$\{p\.name\}<\/span><span class="classmate-status">Offline<\/span><\/div>/);
+  assert.equal((list.match(/Join room/g) || []).length, 1);
+  assert.doesNotMatch(list, /clip\(p\)|<video/);
+  assert.match(html, /<h3>Classmates<\/h3><\/div>'\+BodyRooms\.classmates\(c\.name\)/);
 });

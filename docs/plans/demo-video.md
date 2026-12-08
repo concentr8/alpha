@@ -18,7 +18,7 @@ Changed 2026-12-03 (ADR 0068): no bear, no phone preview. The phone is shown wit
 | 1:30 | Go | Type "ok do it". Breathing starts, then focus. | Alt+4 types it |
 | 2:15 | Blocker (Mac) | Open YouTube or Instagram in Chrome: closed at once, back to the work page, banner says so. | real in the Demo app; Alt+5 fakes it in the web |
 | 2:45 | Call | Press "I can't focus". Concentr8 calls: "That was good, it happens. Hop into a body doubling room." You say yes. | button, or Alt+6 |
-| 3:30 | Focus room | Classmates, your tile, a countdown that runs down. | opens by itself (Alt+7) |
+| 3:30 | Focus room | Your partner, your tile, a 20-second countdown that runs down. | opens by itself (Alt+7) |
 | 4:15 | Celebration | "Great, your study today" with a drawn check mark and confetti. | when the countdown ends (Alt+8) |
 | 4:30 | Report | Diagrams, not text: boxes with arrows (Breathing 1 min, Body doubling 25 min, Break, then the suggestion for tomorrow), bars for breathing, body doubling and time of day, one short line at the bottom. | See your report |
 
@@ -77,3 +77,6 @@ Jonas shows the real iPhone with Apple iPhone Mirroring or screen sharing. Nothi
 - The real phone call (Cartesia). The call in the demo is a simulation. The real call now shows Cartesia's reason when it refuses (server/index.js).
 - The Jitsi video frame in the focus room (a real call is not repeatable on every take).
 - Translations of the demo texts.
+
+Update 2026-12-07: the import brings 6 courses and 9 assignments (DATA C8, MATH 54 and PSYCH 1 added); the Computer Vision
+project stays the first one due. The focus room countdown is 20 seconds.

@@ -26,9 +26,12 @@ test('the two chat lines of the video get their fixed answers', () => {
 
 test('the import plan puts due dates relative to today', () => {
   const plan = stage.importPlan(demoModule.TODOS, '2026-12-03');
-  assert.equal(plan.tasks.length, 3);
+  assert.equal(plan.tasks.length, 9);
   assert.equal(plan.tasks[0].due, '2026-12-06');
-  assert.equal(plan.courses.length, 3);
+  assert.equal(plan.courses.length, 6);
+  // The Computer Vision project stays the first one due, so the story still starts there.
+  assert.ok(plan.tasks.slice(1).every((t) => t.due > plan.tasks[0].due));
+  assert.ok(plan.tasks.every((t) => plan.courses.some((c) => c.name === t.course)));
 });
 
 test('the seeded week is fixed and ends yesterday', () => {
@@ -58,5 +61,6 @@ test('the call script ends with the room and has both voices', () => {
 
 test('clock formats mm:ss', () => {
   assert.equal(stage.clock(75000), '01:15');
+  assert.equal(stage.ROOM_SECONDS, 20); // the focus room of the demo lasts 20 s, not 1:15 (Jonas, 2026-12-07)
   assert.equal(stage.clock(-5), '00:00');
 });
