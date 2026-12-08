@@ -58,5 +58,6 @@ test('the call script ends with the room and has both voices', () => {
 
 test('clock formats mm:ss', () => {
   assert.equal(stage.clock(75000), '01:15');
+  assert.equal(stage.ROOM_SECONDS, 20); // the focus room of the demo lasts 20 s, not 1:15 (Jonas, 2026-12-07)
   assert.equal(stage.clock(-5), '00:00');
 });

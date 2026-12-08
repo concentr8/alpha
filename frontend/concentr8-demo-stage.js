@@ -17,7 +17,7 @@
 })(typeof window === 'undefined' ? null : window, function () {
   // ---------- Pure parts (tested in Node) ----------
   const DEMO_FOCUS_MINUTES = 3; // Why 3: long enough to show the timer and the blocker, short enough for a five minute video.
-  const ROOM_SECONDS = 75; // the countdown in the focus room, Alt+9 skips it
+  const ROOM_SECONDS = 20; // the countdown in the focus room: 20 s keeps the pitch moving (Jonas, 2026-12-07), Option+9 skips it
   const FIRST_LINE = 'Hey, I have ten minutes. What can I do?';
   const SECOND_LINE = 'ok do it';
 

@@ -8,3 +8,5 @@ Status: go given by Jonas 2026-12-07 ("Kannst du das implementieren?", all permi
 - Room: only the partner and "You", two large tiles (side by side on wide screens, stacked on phones).
 - Rotation through the people we have: next hour, another course, or a new visit to a Focus room button brings a different person.
 - No new dependency, no server change. ADR 0071.
+- Update (go 2026-12-07): course pages list all classmates, one Online with "Join room", the rest Offline; who is online
+  differs per course and changes hourly. The demo room countdown drops from 75 to 20 seconds.
