@@ -178,6 +178,8 @@ existing inline blocks plus the pure helper documented in ADR 0028.
 | docs/decisions/0068-demo-story-with-chat-call-and-report.md | ADR: new demo story, no bear, no phone preview, simulated call, seeded Report | New |
 | frontend/task-placement.js | Gives a new to-do a block in the first free slot, with or without Google Calendar (ADR 0041) | New |
 | frontend/test/task-placement.test.js | Tests for placing to-dos: slots, deadlines, waiting for Google, deleted and finished blocks | New |
+| frontend/focus-partner.js | Picks the ONE person a student meets in a Focus room: new person every hour, per course and per visit (ADR 0071) | New |
+| frontend/test/focus-partner.test.js | Tests for the Focus room partner: stable on redraw, changes by hour, course and visit; room shows two tiles | New |
 | docs/decisions/0038-sign-in-required-on-start.md | ADR: students sign in with Google before the app opens; no guest mode | New |
 | docs/decisions/0040-google-first-on-start.md | ADR: a signed-out student goes straight to Google; the Concentr8 page is only the fallback | New |
 | docs/decisions/0039-calendar-optional-in-settings.md | ADR: the calendar is optional and connected in Settings, so sign-in is Google's standard page | New |
