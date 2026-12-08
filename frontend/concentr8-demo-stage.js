@@ -30,9 +30,9 @@
 
   // What the import shows after both are connected, in order. ms is how long a line spins before it gets its check mark.
   const IMPORT_LINES = [
-    { text: 'Reading your courses', result: '3 courses', ms: 800 },
-    { text: 'Reading assignments and deadlines', result: '3 assignments', ms: 900 },
-    { text: 'Reading your calendar', result: '9 events', ms: 800 },
+    { text: 'Reading your courses', result: '6 courses', ms: 800 },
+    { text: 'Reading assignments and deadlines', result: '9 assignments', ms: 900 },
+    { text: 'Reading your calendar', result: '14 events', ms: 800 },
     { text: 'Placing your study blocks', ms: 800 },
   ];
 
@@ -40,6 +40,20 @@
     { id: 'cs188', name: 'COMPSCI 188' },
     { id: 'econ1', name: 'ECON 1' },
     { id: 'rhetor10', name: 'RHETOR 10' },
+    { id: 'datac8', name: 'DATA C8' },
+    { id: 'math54', name: 'MATH 54' },
+    { id: 'psych1', name: 'PSYCH 1' },
+  ];
+
+  // A fuller semester for the pitch (Jonas, 2026-12-07: "more courses and tasks"). All are due after the Computer Vision
+  // project (due in 3 days), so the chat and the Next card still start there.
+  const MORE_TODOS = [
+    { title: 'Data 8 Lab 9: Bootstrapping', course: 'DATA C8', minutes: 45, in: 4, steps: ['Open the lab notebook', 'Run the first two cells', 'Answer question 1', 'Run the autograder'] },
+    { title: 'COMPSCI 188 Quiz 12: Bayes Nets', course: 'COMPSCI 188', minutes: 30, in: 5, steps: ['Reread the lecture summary', 'Do one practice question', 'Take the quiz'] },
+    { title: 'Math 54 Problem Set 11: Eigenvalues', course: 'MATH 54', minutes: 75, in: 6, steps: ['Read all problems once', 'Solve problem 1', 'Do the rest', 'Check one answer by hand'] },
+    { title: 'Psych 1 Reading: Chapter 9, Memory', course: 'PSYCH 1', minutes: 40, in: 8, steps: ['Skim the headings', 'Read the first section', 'Write three key ideas'] },
+    { title: 'ECON 1 Midterm 2 review sheet', course: 'ECON 1', minutes: 90, in: 9, steps: ['List the topics', 'Do the practice midterm', 'Mark what to review'] },
+    { title: 'RHETOR 10 Reading response 6', course: 'RHETOR 10', minutes: 30, in: 10, steps: ['Read the article', 'Write one paragraph response'] },
   ];
 
   // The simulated call. who: ai | you. ms is the pause before the line appears.
@@ -60,7 +74,7 @@
 
   // Courses, to-dos (with steps and due dates) that the import adds. today is "YYYY-MM-DD".
   function importPlan(todos, today) {
-    return { courses: COURSES, tasks: todos.map((t) => ({ title: t.title, course: t.course, minutes: t.minutes, steps: t.steps, due: addDays(today, t.in) })) };
+    return { courses: COURSES, tasks: [...todos, ...MORE_TODOS].map((t) => ({ title: t.title, course: t.course, minutes: t.minutes, steps: t.steps, due: addDays(today, t.in) })) };
   }
 
   // The week before the video: six earlier sessions with fixed numbers. breathing says if the student breathed first.

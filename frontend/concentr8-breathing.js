@@ -30,9 +30,10 @@
     const doc = win.document;
     const style = doc.createElement('style');
     style.textContent = `
-      .br-wrap{display:grid;justify-items:center;gap:var(--space-4);margin:var(--space-5) 0}
-      .br-wrap .practice-orb{transition:transform ${IN_MS}ms ease-in-out}
+      .br-wrap{display:grid;justify-items:center;gap:var(--space-4);margin:var(--space-6) 0 var(--space-5)}
+      .br-wrap .practice-orb{width:112px;height:112px;margin:14px 0;transition:transform ${IN_MS}ms ease-in-out}
       .br-wrap .practice-orb.inhale{transform:scale(1.25)}
+      .br-wrap .practice-orb svg{width:44px;height:44px;opacity:.8}
       .br-word{font-size:var(--text-lg)}
       .br-left{font-size:var(--text-sm);color:var(--muted)}
       .focus-clock.br-on .timer-dial,.focus-clock.br-on .breath-instruction{display:none}`;
@@ -51,7 +52,10 @@
       if (!on) { if (wrap) wrap.remove(); return; }
       if (!wrap) {
         wrap = doc.createElement('div'); wrap.className = 'br-wrap'; wrap.setAttribute('role', 'status');
-        wrap.innerHTML = '<div class="practice-orb" aria-hidden="true"></div><div class="br-word"></div><div class="br-left"></div>';
+        // The breathing icon of the Toolbox sits in the circle, so it reads as "breathing" at a glance (Jonas, 2026-12-07).
+        // Why the margin on the circle: scale() does not move the text, so the grown circle needs room to stay off the words.
+        const icon = win.Product && win.Product.icon && win.Product.paths ? win.Product.icon(win.Product.paths.breath, 44) : '';
+        wrap.innerHTML = `<div class="practice-orb" aria-hidden="true">${icon}</div><div class="br-word"></div><div class="br-left"></div>`;
         (clock.querySelector('.timer-dial') || clock.firstElementChild).insertAdjacentElement('beforebegin', wrap);
       }
       const s = breathState(a.status === 'paused' ? (a.phaseElapsedMs || 0) : elapsed(a), (phase.seconds || 60) * 1000);

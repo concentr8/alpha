@@ -11,3 +11,7 @@ The breathing phase of a focus session showed the normal timer ring with "00:57"
 
 ## Consequences
 - Pause and Skip stay as they were. The phase still lasts 60 s and then moves on by itself. TODO: let the student pick the number of breaths.
+
+## Update 2026-12-07
+- The circle is smaller (112 px, grows to 140 px) and has room above and below, so it never touches the words.
+- The Toolbox breathing icon sits inside the circle again, so the screen reads as a breathing exercise at a glance.

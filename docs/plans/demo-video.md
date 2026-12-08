@@ -77,3 +77,6 @@ Jonas shows the real iPhone with Apple iPhone Mirroring or screen sharing. Nothi
 - The real phone call (Cartesia). The call in the demo is a simulation. The real call now shows Cartesia's reason when it refuses (server/index.js).
 - The Jitsi video frame in the focus room (a real call is not repeatable on every take).
 - Translations of the demo texts.
+
+Update 2026-12-07: the import brings 6 courses and 9 assignments (DATA C8, MATH 54 and PSYCH 1 added); the Computer Vision
+project stays the first one due. The focus room countdown is 20 seconds.
